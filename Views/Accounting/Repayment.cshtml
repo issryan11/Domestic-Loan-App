@@ -1,0 +1,93 @@
+@{
+    ViewData["Title"] = "Record Repayment";
+    var debtorAccounts = ViewBag.DebtorAccounts as List<UserBalanceOption> ?? new List<UserBalanceOption>();
+    var cashierAccounts = ViewBag.CashierAccounts as List<UserBalanceOption> ?? new List<UserBalanceOption>();
+}
+
+<h1 class="mb-4">Record Debt Repayment</h1>
+
+@if (TempData["StatusMessage"] is string statusMessage)
+{
+    <div class="alert alert-success">@statusMessage</div>
+}
+
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form asp-action="RecordRepayment" method="post">
+            @Html.AntiForgeryToken()
+            <div class="mb-3">
+                <label class="form-label">Debtor User</label>
+                <select class="form-select" name="debtorUserId" id="debtorUserId" onchange="updateBalance('debtorUserId', 'debtorBalance')">
+                    @foreach (var item in debtorAccounts)
+                    {
+                        <option value="@item.UserId" data-balance="@item.CurrentBalance.ToString("0.00")">@item.DisplayText</option>
+                    }
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Debtor Account Balance</label>
+                <input class="form-control" id="debtorBalance" type="text" readonly value="@(debtorAccounts.FirstOrDefault()?.CurrentBalance.ToString("C") ?? "GMD 0.00")" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Cashier User</label>
+                <select class="form-select" name="cashierUserId" id="cashierUserId" onchange="updateBalance('cashierUserId', 'cashierBalance')">
+                    @foreach (var item in cashierAccounts)
+                    {
+                        <option value="@item.UserId" data-balance="@item.CurrentBalance.ToString("0.00")">@item.DisplayText</option>
+                    }
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Cashier Account Balance</label>
+                <input class="form-control" id="cashierBalance" type="text" readonly value="@(cashierAccounts.FirstOrDefault()?.CurrentBalance.ToString("C") ?? "GMD 0.00")" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Amount</label>
+                <input class="form-control" type="number" step="0.01" min="0" name="amount" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Reference</label>
+                <input class="form-control" name="referenceNumber" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Narrative</label>
+                <input class="form-control" name="narrative" required />
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-success" type="submit">Record Repayment</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function updateBalance(selectId, targetId) {
+            const selectEl = document.getElementById(selectId);
+            const targetEl = document.getElementById(targetId);
+            if (!selectEl || !targetEl) return;
+
+            const selected = selectEl.options[selectEl.selectedIndex];
+            const balance = selected && selected.getAttribute('data-balance');
+            if (balance) {
+                targetEl.value = new Intl.NumberFormat('en-GH', {
+                    style: 'currency',
+                    currency: 'GMD'
+                }).format(parseFloat(balance));
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            updateBalance('debtorUserId', 'debtorBalance');
+            updateBalance('cashierUserId', 'cashierBalance');
+        });
+    </script>
+}

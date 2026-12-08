@@ -1,0 +1,40 @@
+@model List<ReportRow>
+@{
+    ViewData["Title"] = "Reports";
+    var columns = Model.FirstOrDefault()?.Values.Keys.ToList() ?? new List<string>();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Reporting and Export</h1>
+    <div>
+        <a class="btn btn-outline-primary" asp-action="ExportCsv">Export CSV</a>
+        <a class="btn btn-outline-success" asp-action="ExportExcel">Export Excel</a>
+        <a class="btn btn-outline-danger" asp-action="ExportPdf">Export PDF</a>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <table class="table table-striped mb-0">
+            <thead>
+                <tr>
+                    @foreach (var column in columns)
+                    {
+                        <th>@column</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model)
+                {
+                    <tr>
+                        @foreach (var column in columns)
+                        {
+                            <td>@(row.Values.TryGetValue(column, out var value) ? value : string.Empty)</td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

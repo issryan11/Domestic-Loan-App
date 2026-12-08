@@ -1,0 +1,76 @@
+@{
+    ViewData["Title"] = "Operational Management";
+}
+
+<h1 class="mb-4">Operational Management</h1>
+
+@if (TempData["StatusMessage"] is string statusMessage)
+{
+    <div class="alert alert-success">@statusMessage</div>
+}
+
+<div class="row g-4">
+    <div class="col-md-6 col-xl-4">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body">
+                <h5 class="card-title">User Management</h5>
+                <p class="card-text text-muted">Create, edit, reset, and review user profiles and approval requests.</p>
+                <a asp-controller="UserProfile" asp-action="Index" class="btn btn-primary">Open Profiles</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-4">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body">
+                <h5 class="card-title">Role Management</h5>
+                <p class="card-text text-muted">Create, delete, and maintain role definitions for the user hierarchy.</p>
+                <a asp-action="Roles" class="btn btn-primary">Manage Roles</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-4">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body">
+                <h5 class="card-title">Transaction Posting</h5>
+                <p class="card-text text-muted">Review financial entries, funding transactions, and ledger movement.</p>
+                <a asp-controller="Accounting" asp-action="Index" class="btn btn-primary">Open Ledger</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-4">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body">
+                <h5 class="card-title">General Ledger Accounts</h5>
+                <p class="card-text text-muted">Create, edit, enable, and disable general ledger control accounts.</p>
+                <a asp-action="GeneralLedgerAccounts" class="btn btn-primary">Manage GL Accounts</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-4">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body">
+                <h5 class="card-title">Credit Management</h5>
+                <p class="card-text text-muted">Track facility requests, business cases, and funding application history.</p>
+                <a asp-controller="Reports" asp-action="Index" class="btn btn-primary">View Facility Requests</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-4">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body">
+                <h5 class="card-title">Reporting</h5>
+                <p class="card-text text-muted">Export operational reports as PDF, Excel, or CSV.</p>
+                <a asp-controller="Reports" asp-action="Index" class="btn btn-primary">Open Reports</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-4">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body">
+                <h5 class="card-title">Audit Trail</h5>
+                <p class="card-text text-muted">Review the complete log of profile, transaction, and approval events.</p>
+                <a asp-controller="UserProfile" asp-action="AuditTrail" class="btn btn-primary">View Audit Trail</a>
+            </div>
+        </div>
+    </div>
+</div>

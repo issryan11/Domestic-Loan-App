@@ -1,0 +1,122 @@
+@{
+    ViewData["Title"] = "Fund Merchant";
+    var cashierAccounts = ViewBag.CashierAccounts as List<UserBalanceOption> ?? new List<UserBalanceOption>();
+    var merchantAccounts = ViewBag.MerchantAccounts as List<UserBalanceOption> ?? new List<UserBalanceOption>();
+}
+
+<h1 class="mb-4">Fund Merchant</h1>
+
+@if (TempData["StatusMessage"] is string statusMessage)
+{
+    <div class="alert alert-success">@statusMessage</div>
+}
+
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form asp-action="FundMerchant" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <div class="mb-3">
+                <label class="form-label">Cashier User</label>
+                <select class="form-select" name="cashierUserId" id="cashierUserId" onchange="updateBalance('cashierUserId', 'cashierBalance')">
+                    @foreach (var item in cashierAccounts)
+                    {
+                        <option value="@item.UserId" data-balance="@item.CurrentBalance.ToString("0.00")">@item.DisplayText</option>
+                    }
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Cashier Account Balance</label>
+                <input class="form-control" id="cashierBalance" type="text" readonly value="@(cashierAccounts.FirstOrDefault()?.CurrentBalance.ToString("C") ?? "GMD 0.00")" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Merchant User</label>
+                <select class="form-select" name="merchantUserId" id="merchantUserId" onchange="updateBalance('merchantUserId', 'merchantBalance')">
+                    @foreach (var item in merchantAccounts)
+                    {
+                        <option value="@item.UserId" data-balance="@item.CurrentBalance.ToString("0.00")">@item.DisplayText</option>
+                    }
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Merchant Account Balance</label>
+                <input class="form-control" id="merchantBalance" type="text" readonly value="@(merchantAccounts.FirstOrDefault()?.CurrentBalance.ToString("C") ?? "GMD 0.00")" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Amount</label>
+                <input class="form-control" type="number" step="0.01" min="0" name="amount" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Reference</label>
+                <input class="form-control" name="referenceNumber" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Narrative</label>
+                <input class="form-control" name="narrative" required />
+            </div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Repayment Start Date</label>
+                    <input class="form-control" type="date" name="repaymentStartDate" required />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Repayment End Date</label>
+                    <input class="form-control" type="date" name="repaymentEndDate" required />
+                </div>
+            </div>
+            <div class="row g-3 mt-1">
+                <div class="col-md-6">
+                    <label class="form-label">Payment Schedule</label>
+                    <select class="form-select" name="paymentScheduleType">
+                        @foreach (var option in Enum.GetValues(typeof(PaymentScheduleType)))
+                        {
+                            <option value="@option">@option</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Installment Count</label>
+                    <input class="form-control" type="number" min="1" value="1" name="installmentCount" />
+                </div>
+            </div>
+            <div class="mb-3 mt-3">
+                <label class="form-label">Supporting Documents (PDF / DOC / DOCX)</label>
+                <input class="form-control" type="file" name="attachments" multiple accept=".pdf,.doc,.docx" />
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-primary" type="submit">Fund Merchant</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function updateBalance(selectId, targetId) {
+            const selectEl = document.getElementById(selectId);
+            const targetEl = document.getElementById(targetId);
+            if (!selectEl || !targetEl) return;
+
+            const selected = selectEl.options[selectEl.selectedIndex];
+            const balance = selected && selected.getAttribute('data-balance');
+            if (balance) {
+                targetEl.value = new Intl.NumberFormat('en-GH', {
+                    style: 'currency',
+                    currency: 'GMD'
+                }).format(parseFloat(balance));
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            updateBalance('cashierUserId', 'cashierBalance');
+            updateBalance('merchantUserId', 'merchantBalance');
+        });
+    </script>
+}

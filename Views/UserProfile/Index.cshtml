@@ -1,0 +1,110 @@
+@model List<ApplicationUser>
+@using TCS.Models.Domain
+@{
+    ViewData["Title"] = "User Profiles";
+    var approvals = ViewBag.PendingApprovals as List<ProfileApprovalRequest> ?? new List<ProfileApprovalRequest>();
+    var balances = ViewBag.UserAccountBalances as Dictionary<string, decimal> ?? new Dictionary<string, decimal>();
+}
+
+<h1 class="mb-4">User Profiles</h1>
+
+@if (TempData["StatusMessage"] is string statusMessage)
+{
+    <div class="alert alert-success">@statusMessage</div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <a class="btn btn-primary" asp-action="Create">Add New Profile</a>
+    </div>
+    @if (User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.Checker) || User.IsInRole(AppRoles.Approver))
+    {
+        <a class="btn btn-outline-secondary" asp-action="Approvals">Review Pending Approvals</a>
+    }
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header"><strong>Pending approval requests</strong></div>
+    <div class="card-body">
+        @if (!approvals.Any())
+        {
+            <p class="text-muted mb-0">No pending profile approvals.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm table-striped mb-0">
+                    <thead>
+                        <tr>
+                            <th>Request</th>
+                            <th>Person</th>
+                            <th>Submitted By</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var approval in approvals)
+                        {
+                            <tr>
+                                <td>@approval.RequestType</td>
+                                <td>@approval.FirstName @approval.LastName</td>
+                                <td>@(approval.RequestedByUser is null ? "System" : approval.RequestedByUser.FirstName + " " + approval.RequestedByUser.LastName)</td>
+                                <td><span class="badge bg-warning text-dark">@approval.Status</span></td>
+                                <td>@approval.CreatedAt.ToString("dd MMM yyyy")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header"><strong>Active profile list</strong></div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th>Type</th>
+                        <th>Role</th>
+                        <th>Department</th>
+                        <th>Account Balance</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model)
+                    {
+                        <tr>
+                            <td>@user.FirstName @user.LastName</td>
+                            <td>@(string.IsNullOrWhiteSpace(user.PhoneNumber) ? "-" : user.PhoneNumber)</td>
+                            <td>@user.Email</td>
+                            <td>@user.UserType</td>
+                            <td>@(string.IsNullOrWhiteSpace(user.AccountRoleType) ? "Not assigned" : user.AccountRoleType)</td>
+                            <td>@(string.IsNullOrWhiteSpace(user.Department) ? "-" : user.Department)</td>
+                            <td>@(balances.TryGetValue(user.Id, out var userBalance) ? userBalance.ToString("C") : "-" )</td>
+                            <td>
+                                <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@user.Id">View</a>
+                                <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@user.Id">Edit</a>
+                                <form asp-action="RequestPasswordReset" asp-route-id="@user.Id" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-warning" onclick="return confirm('Submit a password reset request for approval?');">Reset Password</button>
+                                </form>
+                                <form asp-action="Delete" asp-route-id="@user.Id" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Submit this profile for deletion approval?');">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

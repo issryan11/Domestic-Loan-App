@@ -1,0 +1,192 @@
+﻿@model TCS.Models.DashboardViewModel
+@using TCS.Models.Domain
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <p class="text-uppercase text-primary fw-semibold mb-1">Operations dashboard</p>
+        <h1 class="mb-0">Welcome, @Model.CurrentUserName</h1>
+    </div>
+    <div class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill fs-6">
+        @Model.CurrentUserRole
+    </div>
+</div>
+
+@if (Model.IsAdminDashboard)
+{
+    <div class="row g-4 mb-4">
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Total users</div>
+                    <div class="display-6 fw-bold mt-2">@Model.TotalUsers</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Active users</div>
+                    <div class="display-6 fw-bold mt-2">@Model.ActiveUsers</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Merchants</div>
+                    <div class="display-6 fw-bold mt-2">@Model.TotalMerchants</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Debtors</div>
+                    <div class="display-6 fw-bold mt-2">@Model.TotalDebtors</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-12 col-md-6 col-xl-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Funding disbursed</div>
+                    <div class="h3 fw-bold mt-2">@Model.TotalDisbursed.ToString("C")</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Amount repaid</div>
+                    <div class="h3 fw-bold mt-2">@Model.TotalRepaid.ToString("C")</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Outstanding portfolio</div>
+                    <div class="h3 fw-bold mt-2">@Model.TotalOutstanding.ToString("C")</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Current ledger balance</div>
+                    <div class="h3 fw-bold mt-2">@Model.TotalPortalBalance.ToString("C")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-12 col-md-6">
+            <div class="card h-100">
+                <div class="card-header"><strong>Portfolio risk snapshot</strong></div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between"><span>Cashiers</span><strong>@Model.TotalCashiers</strong></li>
+                        <li class="list-group-item d-flex justify-content-between"><span>Missed payments</span><strong>@Model.TotalMissedPayments</strong></li>
+                        <li class="list-group-item d-flex justify-content-between"><span>Accumulated penalties</span><strong>@Model.TotalPenalty.ToString("C")</strong></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-6">
+            <div class="card h-100">
+                <div class="card-header"><strong>Platform summary</strong></div>
+                <div class="card-body">
+                    <p class="mb-2"><strong>Approval workflow:</strong> Active and tracked via user profiles.</p>
+                    <p class="mb-2"><strong>Financial controls:</strong> Funding and repayments are recorded in the ledger.</p>
+                    <p class="mb-0"><strong>Compliance:</strong> KYC / parameterization and role-based access are enforced per user profile.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (Model.IsDebtorDashboard)
+{
+    <div class="row g-4 mb-4">
+        <div class="col-12 col-md-6 col-xl-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Credit total taken</div>
+                    <div class="h3 fw-bold mt-2">@Model.AmountTaken.ToString("C")</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Amount paid</div>
+                    <div class="h3 fw-bold mt-2">@Model.AmountPaid.ToString("C")</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Amount outstanding</div>
+                    <div class="h3 fw-bold mt-2">@Model.AmountOutstanding.ToString("C")</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Missed payments</div>
+                    <div class="h3 fw-bold mt-2">@Model.NumberOfMissedPayments</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-12 col-lg-6">
+            <div class="card h-100">
+                <div class="card-header"><strong>Repayment obligations</strong></div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Penalty to pay</span>
+                        <strong>@Model.PenaltyAmount.ToString("C")</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Amount due</span>
+                        <strong>@( (Model.AmountOutstanding + Model.PenaltyAmount).ToString("C") )</strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>Missed payment count</span>
+                        <strong>@Model.NumberOfMissedPayments</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-lg-6">
+            <div class="card h-100">
+                <div class="card-header"><strong>Debt summary</strong></div>
+                <div class="card-body">
+                    <p class="mb-2">Your penalty is calculated as the missed-payment count multiplied by the outstanding balance percentage applied to the amount due.</p>
+                    <p class="mb-0">The system stores the penalty value against the account and refreshes it as missed payments increase.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (Model.IsGeneralDashboard)
+{
+    <div class="card">
+        <div class="card-body">
+            <h3 class="h4 mb-3">Portfolio overview</h3>
+            <p class="mb-0 text-muted">Your current role does not have a special dashboard view. Use the navigation to review reports, profiles, and accounting data.</p>
+        </div>
+    </div>
+}

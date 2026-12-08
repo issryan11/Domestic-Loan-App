@@ -1,0 +1,104 @@
+@model TCS.Models.Domain.ProfileApprovalRequest
+@{
+    ViewData["Title"] = Model.RequestType == TCS.Models.Domain.ProfileApprovalType.Create ? "Create Profile" : Model.RequestType == TCS.Models.Domain.ProfileApprovalType.Edit ? "Edit Profile" : "Delete Profile";
+}
+
+<h1 class="mb-4">@ViewData["Title"]</h1>
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<form method="post">
+    @Html.AntiForgeryToken()
+    <input asp-for="TargetUserId" type="hidden" />
+    <input asp-for="RequestType" type="hidden" />
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label asp-for="FirstName" class="form-label"></label>
+            <input asp-for="FirstName" class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="LastName" class="form-label"></label>
+            <input asp-for="LastName" class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" />
+        </div>
+
+        <div class="col-md-4">
+            <label asp-for="PhoneNumber" class="form-label">Phone Number</label>
+            <input asp-for="PhoneNumber" class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="NationalId" class="form-label"></label>
+            <input asp-for="NationalId" class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="BranchCode" class="form-label"></label>
+            <input asp-for="BranchCode" class="form-control" />
+        </div>
+
+        <div class="col-md-4">
+            <label asp-for="Designation" class="form-label"></label>
+            <input asp-for="Designation" class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Department" class="form-label"></label>
+            <input asp-for="Department" class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="UserType" class="form-label">User Type</label>
+            <select asp-for="UserType" class="form-select" asp-items="Html.GetEnumSelectList<UserType>()">
+                <option value="">-- Select user type --</option>
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label asp-for="AccountRoleType" class="form-label">Primary role</label>
+            <select asp-for="AccountRoleType" class="form-select">
+                <option value="">-- Select role --</option>
+                <option value="Admin">Admin</option>
+                <option value="BranchManager">Branch Manager</option>
+                <option value="RelationshipOfficer">Relationship Officer</option>
+                <option value="CreditOfficer">Credit Officer</option>
+                <option value="Checker">Checker</option>
+                <option value="Approver">Approver</option>
+                <option value="Cashier">Cashier</option>
+                <option value="Merchant">Merchant</option>
+                <option value="Debtor">Debtor</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="RequestedRoles" class="form-label">Assigned roles</label>
+            <input asp-for="RequestedRoles" class="form-control" placeholder="Comma-separated roles" />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="City" class="form-label">City</label>
+            <input asp-for="City" class="form-control" />
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="Address" class="form-label">Address</label>
+            <textarea asp-for="Address" class="form-control" rows="2"></textarea>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Country" class="form-label">Country</label>
+            <input asp-for="Country" class="form-control" />
+        </div>
+
+        <div class="col-12">
+            <label asp-for="Notes" class="form-label"></label>
+            <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+        </div>
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Submit for approval</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

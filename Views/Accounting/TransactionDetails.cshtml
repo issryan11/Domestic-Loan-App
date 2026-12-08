@@ -1,0 +1,107 @@
+@model LedgerEntry
+@using TCS.Models.Domain
+@{
+    ViewData["Title"] = "Transaction Details";
+    var accountOwner = Model.Account.OwnerUser is null ? "System" : $"{Model.Account.OwnerUser.FirstName} {Model.Account.OwnerUser.LastName}";
+    var counterOwner = Model.CounterAccount?.OwnerUser is null ? "System" : $"{Model.CounterAccount.OwnerUser.FirstName} {Model.CounterAccount.OwnerUser.LastName}";
+}
+
+<h1 class="mb-4">Transaction Details</h1>
+
+@if (TempData["StatusMessage"] is string statusMessage)
+{
+    <div class="alert alert-success">@statusMessage</div>
+}
+
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Reference</dt>
+                    <dd class="col-sm-7">@Model.ReferenceNumber</dd>
+
+                    <dt class="col-sm-5">Date</dt>
+                    <dd class="col-sm-7">@Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")</dd>
+
+                    <dt class="col-sm-5">Entry type</dt>
+                    <dd class="col-sm-7">@Model.EntryType</dd>
+
+                    <dt class="col-sm-5">Amount</dt>
+                    <dd class="col-sm-7">@Model.Amount.ToString("C")</dd>
+
+                    <dt class="col-sm-5">Running balance</dt>
+                    <dd class="col-sm-7">@Model.RunningBalance.ToString("C")</dd>
+                </dl>
+            </div>
+            <div class="col-md-6">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Cashier / Source</dt>
+                    <dd class="col-sm-7">@accountOwner</dd>
+
+                    <dt class="col-sm-5">Beneficiary / Counter</dt>
+                    <dd class="col-sm-7">@counterOwner</dd>
+
+                    <dt class="col-sm-5">Narrative</dt>
+                    <dd class="col-sm-7">@Model.Narrative</dd>
+
+                    <dt class="col-sm-5">Created by</dt>
+                    <dd class="col-sm-7">@(Model.CreatedByUser is null ? "System" : $"{Model.CreatedByUser.FirstName} {Model.CreatedByUser.LastName}")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-primary text-white">Request Edit Approval</div>
+            <div class="card-body">
+                <form asp-action="RequestTransactionEdit" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <div class="mb-3">
+                        <label class="form-label">Amount</label>
+                        <input class="form-control" type="number" step="0.01" min="0" name="amount" value="@Model.Amount" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Reference</label>
+                        <input class="form-control" name="referenceNumber" value="@Model.ReferenceNumber" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Narrative</label>
+                        <textarea class="form-control" name="narrative" rows="3" required>@Model.Narrative</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Submit Edit for Approval</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-danger text-white">Request Reversal Approval</div>
+            <div class="card-body">
+                <form asp-action="RequestTransactionReversal" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <div class="mb-3">
+                        <label class="form-label">Comment</label>
+                        <textarea class="form-control" name="notes" rows="4" placeholder="Explain why this transaction should be reversed."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-danger">Submit Reversal for Approval</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a asp-action="Ledger" class="btn btn-outline-secondary">Back to Ledger</a>
+</div>

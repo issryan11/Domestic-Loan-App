@@ -1,0 +1,93 @@
+@model List<PaymentSchedule>
+@{
+    ViewData["Title"] = "Payment Schedules";
+}
+
+<h1 class="mb-4">Payment Schedules</h1>
+
+@if (TempData["StatusMessage"] is string statusMessage)
+{
+    <div class="alert alert-success">@statusMessage</div>
+}
+
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Reference</th>
+                        <th>Merchant</th>
+                        <th>Cashier</th>
+                        <th>Start</th>
+                        <th>End</th>
+                        <th>Schedule</th>
+                        <th>Installments</th>
+                        <th>Documents</th>
+                        <th>Notes</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="10" class="text-center text-muted">No payment schedules have been created yet.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var schedule in Model)
+                        {
+                            <tr>
+                                <td>@schedule.FundingReferenceNumber</td>
+                                <td>@(schedule.MerchantUser is null ? "Unknown" : $"{schedule.MerchantUser.FirstName} {schedule.MerchantUser.LastName}")</td>
+                                <td>@(schedule.CashierUser is null ? "Unknown" : $"{schedule.CashierUser.FirstName} {schedule.CashierUser.LastName}")</td>
+                                <td>@schedule.RepaymentStartDate.ToString("dd MMM yyyy")</td>
+                                <td>@schedule.RepaymentEndDate.ToString("dd MMM yyyy")</td>
+                                <td>@schedule.ScheduleType</td>
+                                <td>@schedule.InstallmentCount</td>
+                                <td>@schedule.Documents.Count</td>
+                                <td>@(string.IsNullOrWhiteSpace(schedule.Notes) ? "-" : schedule.Notes)</td>
+                                <td>
+                                    <form asp-action="UpdatePaymentSchedule" method="post" class="row g-2">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@schedule.Id" />
+                                        <div class="col-12">
+                                            <select class="form-select form-select-sm" name="scheduleType">
+                                                @foreach (var option in Enum.GetValues(typeof(PaymentScheduleType)))
+                                                {
+                                                    <option value="@option" selected="@(schedule.ScheduleType == (PaymentScheduleType)option)">@option</option>
+                                                }
+                                            </select>
+                                        </div>
+                                        <div class="col-12">
+                                            <input class="form-control form-control-sm" type="date" name="repaymentStartDate" value="@schedule.RepaymentStartDate.ToString("yyyy-MM-dd")" />
+                                        </div>
+                                        <div class="col-12">
+                                            <input class="form-control form-control-sm" type="date" name="repaymentEndDate" value="@schedule.RepaymentEndDate.ToString("yyyy-MM-dd")" />
+                                        </div>
+                                        <div class="col-12">
+                                            <input class="form-control form-control-sm" type="number" min="1" name="installmentCount" value="@schedule.InstallmentCount" />
+                                        </div>
+                                        <div class="col-12">
+                                            <textarea class="form-control form-control-sm" name="notes" rows="2">@schedule.Notes</textarea>
+                                        </div>
+                                        <div class="col-12">
+                                            <button type="submit" class="btn btn-sm btn-primary w-100">Update</button>
+                                        </div>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

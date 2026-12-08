@@ -1,0 +1,44 @@
+@model List<LedgerEntry>
+@{
+    ViewData["Title"] = "General Ledger";
+}
+
+<h1 class="mb-4">General Ledger Entries</h1>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Reference</th>
+                        <th>Account</th>
+                        <th>Type</th>
+                        <th>Amount</th>
+                        <th>Balance</th>
+                        <th>Narrative</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var entry in Model)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-action="TransactionDetails" asp-route-id="@entry.Id" class="text-decoration-none">
+                                    @entry.ReferenceNumber
+                                </a>
+                            </td>
+                            <td>@entry.Account.AccountName</td>
+                            <td>@entry.EntryType</td>
+                            <td>@entry.Amount.ToString("C")</td>
+                            <td>@entry.RunningBalance.ToString("C")</td>
+                            <td>@entry.Narrative</td>
+                            <td>@entry.CreatedAt.ToString("yyyy-MM-dd")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

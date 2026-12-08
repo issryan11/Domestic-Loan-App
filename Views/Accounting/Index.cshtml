@@ -1,0 +1,57 @@
+@model List<UserAccount>
+@{
+    ViewData["Title"] = "Accounts";
+}
+
+<h1 class="mb-4">Account Ledger Overview</h1>
+
+@if (TempData["StatusMessage"] is string statusMessage)
+{
+    <div class="alert alert-success">@statusMessage</div>
+}
+
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a asp-action="Funding" class="btn btn-primary">Fund Merchant</a>
+    <a asp-action="Repayment" class="btn btn-success">Record Repayment</a>
+    <a asp-action="PaymentSchedules" class="btn btn-outline-primary">Payment Schedules</a>
+    <a asp-action="Ledger" class="btn btn-outline-secondary">View Ledger</a>
+    @if (User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.Approver) || User.IsInRole(AppRoles.Checker) || User.IsInRole(AppRoles.BranchManager))
+    {
+        <a asp-action="TransactionApprovals" class="btn btn-warning">Pending Transaction Approvals</a>
+    }
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Account</th>
+                        <th>Role</th>
+                        <th>Owner</th>
+                        <th>Balance</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var account in Model)
+                    {
+                        <tr>
+                            <td>@account.AccountNumber - @account.AccountName</td>
+                            <td>@account.AccountRoleType</td>
+                            <td>@(account.OwnerUser is null ? "System" : account.OwnerUser.FirstName + " " + account.OwnerUser.LastName)</td>
+                            <td>@account.CurrentBalance.ToString("C")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+

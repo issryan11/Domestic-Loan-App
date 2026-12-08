@@ -1,0 +1,109 @@
+@model List<ProfileApprovalRequest>
+@using TCS.Models.Domain
+@{
+    ViewData["Title"] = "Profile Approvals";
+}
+
+<h1 class="mb-4">Profile Approvals</h1>
+
+@if (TempData["StatusMessage"] is string statusMessage)
+{
+    <div class="alert alert-success">@statusMessage</div>
+}
+
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        @if (!Model.Any())
+        {
+            <p class="text-muted mb-0">There are no profile requests awaiting approval.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-striped align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Request</th>
+                            <th>Profile</th>
+                            <th>Requested by</th>
+                            <th>Roles</th>
+                            <th>Notes</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.RequestType</td>
+                                <td>@item.FirstName @item.LastName (@item.Email)</td>
+                                <td>@(item.RequestedByUser is null ? "-" : item.RequestedByUser.FirstName + " " + item.RequestedByUser.LastName)</td>
+                                <td>@item.RequestedRoles</td>
+                                <td>@(string.IsNullOrWhiteSpace(item.Notes) ? "-" : item.Notes)</td>
+                                <td>
+                                    <form asp-controller="UserProfile" asp-action="Approve" method="post" class="approval-form d-inline-flex flex-column gap-2">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <input type="hidden" name="approved" value="true" />
+                                        <div class="d-flex gap-2">
+                                            <button type="submit" class="btn btn-sm btn-success" data-approve="true">Approve</button>
+                                            <button type="button" class="btn btn-sm btn-outline-danger" data-toggle-reject="true">Reject</button>
+                                        </div>
+                                        <div class="reject-panel d-none mt-2">
+                                            <label for="notes-@item.Id" class="form-label small text-danger">Rejection comment required</label>
+                                            <textarea id="notes-@item.Id" name="notes" class="form-control form-control-sm" rows="2" placeholder="Explain why this request is rejected."></textarea>
+                                            <button type="submit" class="btn btn-sm btn-danger mt-2" data-approve="false">Confirm Reject</button>
+                                        </div>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.approval-form').forEach(function (form) {
+                const toggleButton = form.querySelector('[data-toggle-reject="true"]');
+                const panel = form.querySelector('.reject-panel');
+                const approvedInput = form.querySelector('input[name="approved"]');
+                const textarea = form.querySelector('textarea[name="notes"]');
+
+                if (toggleButton && panel && approvedInput && textarea) {
+                    toggleButton.addEventListener('click', function () {
+                        const isVisible = !panel.classList.contains('d-none');
+                        panel.classList.toggle('d-none', isVisible);
+                        textarea.required = !isVisible;
+                        if (!isVisible) {
+                            textarea.focus();
+                        }
+                    });
+                }
+
+                form.querySelectorAll('button[type="submit"]').forEach(function (button) {
+                    button.addEventListener('click', function () {
+                        if (!approvedInput || !button.dataset.approve) return;
+                        approvedInput.value = button.dataset.approve;
+                        if (button.dataset.approve === 'false') {
+                            if (textarea) {
+                                textarea.required = true;
+                            }
+                        } else if (textarea) {
+                            textarea.required = false;
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+}
