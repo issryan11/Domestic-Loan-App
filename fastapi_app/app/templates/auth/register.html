@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% set use_auth_shell = true %}
+
+{% block auth_content %}
+<div class="tcs-auth-shell">
+    <section class="tcs-auth-showcase">
+        <div>
+            <a href="/" class="d-inline-flex align-items-center gap-3 text-decoration-none">
+                <span class="tcs-brand-mark">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L3 7l9 5 9-5-9-5z"/><path d="M3 17l9 5 9-5"/><path d="M3 12l9 5 9-5"/></svg>
+                </span>
+                <span class="tcs-brand-copy">
+                    <span class="tcs-brand-title">TCS <span class="tcs-brand-edition">Sovereign</span></span>
+                    <span class="tcs-brand-subtitle">Microfinance &amp; Treasury Core</span>
+                </span>
+            </a>
+
+            <div class="mt-5 pt-2">
+                <span class="tcs-eyebrow tcs-eyebrow-gold">
+                    <span class="tcs-pill-dot"></span>
+                    Identity &amp; Access Provisioning
+                </span>
+                <h1 class="tcs-auth-headline">Onboard onto the Sovereign credit platform.</h1>
+                <p class="tcs-auth-lead mb-0">
+                    New operator credentials receive baseline Relationship Officer entitlements. Elevated Checker, Approver, Cashier, and Administrator authority is governed through Profile Approvals.
+                </p>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-4 small" style="color: rgba(226,236,249,0.46);">
+            <span>&copy; {{ now_year }} TCS Sovereign Microfinance &amp; Treasury Core</span>
+            <span class="tcs-mono">KYC &middot; ROLE-GOVERNED</span>
+        </div>
+    </section>
+
+    <section class="tcs-auth-stage">
+        <div class="tcs-auth-card">
+            <div class="mb-4">
+                <span class="tcs-eyebrow tcs-eyebrow-sapphire">New Credential</span>
+                <h2 class="mt-1 mb-1">Enroll operator profile</h2>
+                <p class="text-muted small mb-0">Complete your identity details to initialize your workstation access.</p>
+            </div>
+
+            {% if error_message %}
+                <div class="alert alert-danger py-2 px-3 small mb-3">{{ error_message }}</div>
+            {% endif %}
+
+            <form method="post" action="/auth/register">
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-6">
+                        <label class="form-label">First Name</label>
+                        <input type="text" name="first_name" class="form-control" placeholder="Muhammed" required />
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label">Last Name</label>
+                        <input type="text" name="last_name" class="form-control" placeholder="Kanyi" required />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Institutional Email</label>
+                    <input type="email" name="email" class="form-control" placeholder="name@tcs.local" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <input type="password" name="password" class="form-control" minlength="8" placeholder="Minimum 8 characters" required />
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">Confirm Password</label>
+                    <input type="password" name="confirm_password" class="form-control" minlength="8" placeholder="Re-enter password" required />
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg w-100">
+                    <span>Create Operator Account</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </button>
+            </form>
+
+            <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top small">
+                <a href="/" class="text-muted">← Return to overview</a>
+                <a href="/auth/login" class="fw-semibold">Already enrolled? Sign in</a>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

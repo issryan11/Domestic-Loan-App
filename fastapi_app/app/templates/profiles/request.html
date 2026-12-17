@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="tcs-page-header">
+    <div>
+        <span class="tcs-eyebrow tcs-eyebrow-sapphire">Maker-Checker Identity Workflow</span>
+        <h1 class="tcs-page-title">{{ title }}</h1>
+        <p class="tcs-page-subtitle">Capture KYC identity attributes and role entitlements. Changes take effect once authorized by an Administrator.</p>
+    </div>
+    <div class="tcs-action-cluster">
+        <a class="btn btn-outline-secondary" href="/profiles">← Back to Directory</a>
+    </div>
+</div>
+
+<div class="tcs-governance-banner">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+    <div>
+        <strong class="text-dark d-block">Supervised Profile Provisioning</strong>
+        Submitting this form generates an audited <strong>{{ request_type }}</strong> request in the Profile Approvals queue.
+    </div>
+</div>
+
+<form method="post">
+    <div class="tcs-form-section">
+        <div class="tcs-form-section-header">
+            <span class="tcs-step-badge">01</span>
+            <div>
+                <h2 class="h5 mb-0">Legal Identity &amp; Contact</h2>
+                <div class="small text-muted">Primary KYC identification and verified communication channels.</div>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">First Name</label>
+                <input name="first_name" value="{{ form_data.first_name or '' }}" class="form-control" placeholder="e.g. Muhammed" required />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Last Name</label>
+                <input name="last_name" value="{{ form_data.last_name or '' }}" class="form-control" placeholder="e.g. Kanyi" required />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Institutional / Client Email</label>
+                <input type="email" name="email" value="{{ form_data.email or '' }}" class="form-control" placeholder="name@tcs.local" required />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Phone Number</label>
+                <input name="phone_number" value="{{ form_data.phone_number or '' }}" class="form-control font-mono" placeholder="+220 ..." />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">National ID / Registration Number</label>
+                <input name="national_id" value="{{ form_data.national_id or '' }}" class="form-control font-mono" placeholder="GM-..." />
+            </div>
+        </div>
+    </div>
+
+    <div class="tcs-form-section">
+        <div class="tcs-form-section-header">
+            <span class="tcs-step-badge">02</span>
+            <div>
+                <h2 class="h5 mb-0">Organizational Placement &amp; Role Authority</h2>
+                <div class="small text-muted">Assign branch placement, profile classification, and RBAC entitlements.</div>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Branch Code</label>
+                <input name="branch_code" value="{{ form_data.branch_code or '' }}" class="form-control font-mono" placeholder="BR-BJL-01" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Department / Unit</label>
+                <input name="department" value="{{ form_data.department or '' }}" class="form-control" placeholder="Credit Operations" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Job Designation / Title</label>
+                <input name="designation" value="{{ form_data.designation or '' }}" class="form-control" placeholder="Senior Credit Officer" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Counterparty / User Type</label>
+                <select name="user_type" class="form-select">
+                    {% for ut in user_types %}
+                        <option value="{{ ut }}" {{ 'selected' if form_data.user_type == ut else '' }}>{{ ut }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Primary Role Authority</label>
+                <select name="account_role_type" class="form-select">
+                    <option value="">-- Select primary role --</option>
+                    {% for r in all_roles %}
+                        <option value="{{ r }}" {{ 'selected' if form_data.account_role_type == r else '' }}>{{ r }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Assigned System Roles (CSV)</label>
+                <input name="requested_roles" value="{{ form_data.requested_roles or '' }}" class="form-control" placeholder="RelationshipOfficer,Checker" />
+            </div>
+        </div>
+    </div>
+
+    <div class="tcs-form-section">
+        <div class="tcs-form-section-header">
+            <span class="tcs-step-badge">03</span>
+            <div>
+                <h2 class="h5 mb-0">Domicile &amp; Maker Justification</h2>
+                <div class="small text-muted">Physical address details and notes for the reviewing Administrator.</div>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">City / Municipality</label>
+                <input name="city" value="{{ form_data.city or '' }}" class="form-control" placeholder="Banjul" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Country</label>
+                <input name="country" value="{{ form_data.country or '' }}" class="form-control" placeholder="The Gambia" />
+            </div>
+            <div class="col-12">
+                <label class="form-label">Street / Business Address</label>
+                <textarea name="address" class="form-control" rows="2">{{ form_data.address or '' }}</textarea>
+            </div>
+            <div class="col-12">
+                <label class="form-label">Maker Notes for Reviewer</label>
+                <textarea name="notes" class="form-control" rows="3" placeholder="Provide onboarding context or reason for role amendment...">{{ form_data.notes or '' }}</textarea>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2">
+        <a class="btn btn-outline-secondary btn-lg" href="/profiles">Cancel</a>
+        <button type="submit" class="btn btn-primary btn-lg">
+            <span>Submit Request for Approval</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+    </div>
+</form>
+{% endblock %}

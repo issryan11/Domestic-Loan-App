@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="tcs-page-header">
+    <div>
+        <span class="tcs-eyebrow tcs-eyebrow-sapphire">Governance &amp; Data Protection</span>
+        <h1 class="tcs-page-title">Privacy &amp; Institutional Compliance</h1>
+        <p class="tcs-page-subtitle">Standards governing KYC personal data, PostgreSQL ledger immutability, and role-based access control.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <span class="tcs-kpi-icon tcs-kpi-icon-sapphire mb-3">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </span>
+                <h3 class="h5 mb-2">Role-Segregated Access</h3>
+                <p class="text-muted small mb-0">Customer KYC fields and sensitive financial postings are strictly scoped across Maker, Checker, Approver, Cashier, and Administrator roles.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <span class="tcs-kpi-icon tcs-kpi-icon-gold mb-3">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </span>
+                <h3 class="h5 mb-2">Immutable Audit Trail</h3>
+                <p class="text-muted small mb-0">Every profile creation, amendment, credential reset, facility review, and ledger approval event is timestamped and attributed.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <span class="tcs-kpi-icon tcs-kpi-icon-emerald mb-3">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                </span>
+                <h3 class="h5 mb-2">Collateral &amp; Document Custody</h3>
+                <p class="text-muted small mb-0">Supporting facility documentation (PDF/DOCX) is validated upon ingestion and bound to the corresponding payment schedule reference.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="tcs-page-header">
+    <div>
+        <span class="tcs-eyebrow tcs-eyebrow-sapphire">Collections &amp; Settlement</span>
+        <h1 class="tcs-page-title">Record Debt Repayment</h1>
+        <p class="tcs-page-subtitle">Capture principal recovery from a Merchant or Debtor credit account into an authorized Cashier vault.</p>
+    </div>
+    <div class="tcs-action-cluster">
+        <a href="/accounting/ledger" class="btn btn-outline-secondary">General Ledger</a>
+        <a href="/accounting" class="btn btn-outline-secondary">Accounts Overview</a>
+    </div>
+</div>
+
+<div class="tcs-governance-banner">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+    <div>
+        <strong class="text-dark d-block">Maker-Checker Settlement Verification</strong>
+        Repayment receipts are queued for checker/approver authorization before reducing outstanding principal and crediting the receiving Cashier vault.
+    </div>
+</div>
+
+<form action="/accounting/repayment" method="post">
+    <div class="tcs-form-section">
+        <div class="tcs-form-section-header">
+            <span class="tcs-step-badge">01</span>
+            <div>
+                <h2 class="h5 mb-0">Repaying Counterparty &amp; Receiving Vault</h2>
+                <div class="small text-muted">Select the debtor credit account and receiving Cashier desk.</div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <label class="form-label" for="debtorUserId">Debtor / Merchant Account</label>
+                <select class="form-select mb-3" name="debtor_user_id" id="debtorUserId" onchange="window.tcsUpdateBalance('debtorUserId', 'debtorBalance')">
+                    {% for item in debtor_accounts %}
+                        <option value="{{ item.owner_user_id }}" data-balance="{{ item.current_balance }}" data-owner="{{ item.owner_user.full_name if item.owner_user else 'Debtor' }}">
+                            {{ item.owner_user.full_name if item.owner_user else "Debtor" }} — {{ item.current_balance|gmd }}
+                        </option>
+                    {% endfor %}
+                </select>
+                <div class="tcs-balance-readout">
+                    <span class="tcs-balance-readout-label">Current Facility Balance</span>
+                    <input class="form-control tcs-balance-readout-input" id="debtorBalance" type="text" readonly value="{{ debtor_accounts[0].current_balance|gmd if debtor_accounts else 'GMD 0.00' }}" />
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <label class="form-label" for="cashierUserId">Receiving Cashier Desk</label>
+                <select class="form-select mb-3" name="cashier_user_id" id="cashierUserId" onchange="window.tcsUpdateBalance('cashierUserId', 'cashierBalance')">
+                    {% for item in cashier_accounts %}
+                        <option value="{{ item.owner_user_id }}" data-balance="{{ item.current_balance }}" data-owner="{{ item.owner_user.full_name if item.owner_user else 'Cashier' }}">
+                            {{ item.owner_user.full_name if item.owner_user else "Cashier" }} — {{ item.current_balance|gmd }}
+                        </option>
+                    {% endfor %}
+                </select>
+                <div class="tcs-balance-readout">
+                    <span class="tcs-balance-readout-label">Cashier Vault Balance</span>
+                    <input class="form-control tcs-balance-readout-input" id="cashierBalance" type="text" readonly value="{{ cashier_accounts[0].current_balance|gmd if cashier_accounts else 'GMD 0.00' }}" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tcs-form-section">
+        <div class="tcs-form-section-header">
+            <span class="tcs-step-badge">02</span>
+            <div>
+                <h2 class="h5 mb-0">Settlement Receipt Details</h2>
+                <div class="small text-muted">Record the installment amount collected, receipt reference, and ledger narrative.</div>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Repayment Amount ({{ settings.currency_code }})</label>
+                <input class="form-control font-mono" type="number" step="0.01" min="0.01" name="amount" placeholder="0.00" required />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Receipt Reference</label>
+                <input class="form-control font-mono" name="reference_number" placeholder="REP-2026-0200" required />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Settlement Narrative</label>
+                <input class="form-control" name="narrative" placeholder="Scheduled monthly principal repayment" required />
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2">
+        <a href="/accounting" class="btn btn-outline-secondary btn-lg">Cancel</a>
+        <button class="btn btn-success btn-lg" type="submit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Submit Repayment for Approval</span>
+        </button>
+    </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        window.tcsUpdateBalance('debtorUserId', 'debtorBalance');
+        window.tcsUpdateBalance('cashierUserId', 'cashierBalance');
+    });
+</script>
+{% endblock %}

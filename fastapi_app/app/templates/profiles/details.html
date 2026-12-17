@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="tcs-page-header">
+    <div>
+        <span class="tcs-eyebrow tcs-eyebrow-sapphire">KYC &amp; Sub-Ledger Dossier</span>
+        <h1 class="tcs-page-title">{{ profile.full_name }}</h1>
+    </div>
+    <div class="tcs-action-cluster">
+        <a class="btn btn-outline-primary" href="/profiles/{{ profile.id }}/edit">Request Amendment</a>
+        <a class="btn btn-outline-secondary" href="/profiles">← Back to Directory</a>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <div class="d-flex align-items-center gap-3">
+            <span class="tcs-avatar tcs-avatar-lg">{{ profile.initials }}</span>
+            <div>
+                <h2 class="h5 mb-1">{{ profile.full_name }}</h2>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span class="tcs-pill {{ 'tcs-pill-emerald' if profile.is_active else 'tcs-pill-neutral' }}">
+                        <span class="tcs-pill-dot"></span>
+                        {{ "Active Profile" if profile.is_active else "Inactive" }}
+                    </span>
+                    <span class="tcs-pill tcs-pill-sapphire">
+                        {{ profile.account_role_type or profile.user_type.value }}
+                    </span>
+                    {% if profile.is_kyc_complete %}
+                        <span class="tcs-pill tcs-pill-gold">KYC Verified</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="text-md-end">
+            <div class="tcs-meta-label">Consolidated Position</div>
+            <div class="font-mono fw-bold fs-4 {{ 'text-danger' if aggregate_balance < 0 else 'text-dark' }}">{{ aggregate_balance|gmd }}</div>
+        </div>
+    </div>
+
+    <div class="card-body">
+        <div class="tcs-meta-grid">
+            <div class="tcs-meta-item">
+                <div class="tcs-meta-label">Institutional Email</div>
+                <div class="tcs-meta-value">{{ profile.email }}</div>
+            </div>
+            <div class="tcs-meta-item">
+                <div class="tcs-meta-label">National ID</div>
+                <div class="tcs-meta-value font-mono">{{ profile.national_id or "—" }}</div>
+            </div>
+            <div class="tcs-meta-item">
+                <div class="tcs-meta-label">Department</div>
+                <div class="tcs-meta-value">{{ profile.department or "—" }}</div>
+            </div>
+            <div class="tcs-meta-item">
+                <div class="tcs-meta-label">Designation</div>
+                <div class="tcs-meta-value">{{ profile.designation or "—" }}</div>
+            </div>
+            <div class="tcs-meta-item">
+                <div class="tcs-meta-label">Branch Code</div>
+                <div class="tcs-meta-value font-mono">{{ profile.branch_code or "—" }}</div>
+            </div>
+            <div class="tcs-meta-item">
+                <div class="tcs-meta-label">Location</div>
+                <div class="tcs-meta-value">{{ ((profile.city or "") ~ (", " if profile.city and profile.country else "") ~ (profile.country or "")) or "—" }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <div>
+            <span class="tcs-eyebrow">Custody &amp; Credit</span>
+            <h3 class="h5 mb-0 mt-1">Linked Sub-Ledger Accounts</h3>
+        </div>
+        <span class="tcs-pill tcs-pill-neutral font-mono">{{ accounts|length }} accounts</span>
+    </div>
+    {% if not accounts %}
+        <div class="card-body"><p class="text-muted mb-0">No sub-ledger accounts are currently bound to this profile.</p></div>
+    {% else %}
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Account Code</th>
+                        <th>Designation</th>
+                        <th>Classification</th>
+                        <th class="text-end">Current Balance</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for acct in accounts %}
+                    <tr>
+                        <td><span class="tcs-ref-chip">{{ acct.account_number }}</span></td>
+                        <td class="fw-semibold">{{ acct.account_name }}</td>
+                        <td><span class="tcs-pill tcs-pill-sapphire">{{ acct.account_role_type.value }}</span></td>
+                        <td class="text-end font-mono fw-bold {{ 'text-danger' if acct.current_balance < 0 else '' }}">{{ acct.current_balance|gmd }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div>
+            <span class="tcs-eyebrow">Audit Statement</span>
+            <h3 class="h5 mb-0 mt-1">Transaction History</h3>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-sm btn-outline-primary" href="/profiles/{{ profile.id }}/export?format=csv">CSV</a>
+            <a class="btn btn-sm btn-outline-success" href="/profiles/{{ profile.id }}/export?format=excel">Excel</a>
+            <a class="btn btn-sm btn-outline-dark" href="/profiles/{{ profile.id }}/export?format=pdf">PDF</a>
+        </div>
+    </div>
+
+    {% if not tx_rows %}
+        <div class="tcs-empty-state">
+            <p class="text-muted mb-0">No ledger movements have been posted for this profile yet.</p>
+        </div>
+    {% else %}
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Reference</th>
+                        <th>Narration</th>
+                        <th>Type</th>
+                        <th class="text-end">Debit</th>
+                        <th class="text-end">Credit</th>
+                        <th class="text-end">Balance After</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in tx_rows %}
+                    <tr>
+                        <td class="font-mono small text-muted">{{ item.date.strftime('%Y-%m-%d') }}</td>
+                        <td><span class="tcs-ref-chip">{{ item.reference }}</span></td>
+                        <td>{{ item.narrative }}</td>
+                        <td><span class="tcs-pill tcs-pill-neutral font-mono" style="font-size: 0.68rem;">{{ item.entry_type }}</span></td>
+                        <td class="text-end font-mono {{ 'text-danger fw-semibold' if item.debit > 0 else 'text-muted' }}">{{ item.debit|gmd }}</td>
+                        <td class="text-end font-mono {{ 'text-success fw-semibold' if item.credit > 0 else 'text-muted' }}">{{ item.credit|gmd }}</td>
+                        <td class="text-end font-mono fw-semibold">{{ item.balance_after|gmd }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

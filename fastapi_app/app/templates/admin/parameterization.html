@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="tcs-page-header">
+    <div>
+        <span class="tcs-eyebrow tcs-eyebrow-sapphire">Runtime Schema Governance</span>
+        <h1 class="tcs-page-title">System &amp; KYC Parameterization</h1>
+        <p class="tcs-page-subtitle">Dynamically govern field visibility, mandatory rules, and Maker / Checker / Approver stage ownership without code redeployment.</p>
+    </div>
+    <div class="tcs-action-cluster">
+        <a href="/admin/management" class="btn btn-outline-secondary">Operations Hub</a>
+    </div>
+</div>
+
+<form action="/admin/parameterization" method="post">
+    <div class="card mb-4">
+        <div class="card-header">
+            <div>
+                <span class="tcs-eyebrow">Field Control Matrix</span>
+                <h2 class="h5 mb-0 mt-1">KYC &amp; Workflow Attributes</h2>
+            </div>
+            <span class="tcs-pill tcs-pill-gold font-mono">{{ fields|length }} Configurable Fields</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Domain Section</th>
+                        <th>Attribute Label</th>
+                        <th>Owning Role</th>
+                        <th>Workflow Stage</th>
+                        <th class="text-center">Mandatory</th>
+                        <th class="text-center">Active</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for f in fields %}
+                    <tr>
+                        <td><span class="tcs-pill tcs-pill-navy">{{ f.section }}</span></td>
+                        <td>
+                            <div class="fw-semibold">{{ f.label }}</div>
+                            <div class="font-mono small text-muted">{{ f.field_name }} &middot; {{ f.data_type }}</div>
+                        </td>
+                        <td style="min-width: 210px;">
+                            <select class="form-select form-select-sm" name="role_{{ f.id }}">
+                                {% for r in role_choices %}
+                                    <option value="{{ r }}" {{ 'selected' if f.role_name == r else '' }}>{{ r }}</option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                        <td style="min-width: 170px;">
+                            <select class="form-select form-select-sm" name="view_{{ f.id }}">
+                                {% for vt in view_types %}
+                                    <option value="{{ vt }}" {{ 'selected' if f.view_type.value == vt else '' }}>{{ vt }}</option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                        <td class="text-center">
+                            <div class="form-check form-switch d-inline-block m-0">
+                                <input class="form-check-input" type="checkbox" name="req_{{ f.id }}" {{ 'checked' if f.is_required else '' }} />
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <div class="form-check form-switch d-inline-block m-0">
+                                <input class="form-check-input" type="checkbox" name="en_{{ f.id }}" {{ 'checked' if f.is_enabled else '' }} />
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-end">
+        <button type="submit" class="btn btn-primary btn-lg">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Publish Parameterization Matrix</span>
+        </button>
+    </div>
+</form>
+{% endblock %}

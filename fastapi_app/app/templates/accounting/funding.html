@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="tcs-page-header">
+    <div>
+        <span class="tcs-eyebrow tcs-eyebrow-sapphire">Credit Origination &amp; Disbursement</span>
+        <h1 class="tcs-page-title">Fund Merchant Facility</h1>
+        <p class="tcs-page-subtitle">Originate a credit disbursement from an authorized Cashier vault with an attached amortization schedule and collateral dossier.</p>
+    </div>
+    <div class="tcs-action-cluster">
+        <a href="/accounting/schedules" class="btn btn-outline-secondary">View Schedules</a>
+        <a href="/accounting" class="btn btn-outline-secondary">Accounts Overview</a>
+    </div>
+</div>
+
+<div class="tcs-governance-banner">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+    <div>
+        <strong class="text-dark d-block">Dual-Control Maker-Checker Origination</strong>
+        Submitting this facility captures the repayment schedule immediately and routes the principal transfer into the <strong>Transaction Approval Queue</strong> prior to General Ledger settlement.
+    </div>
+</div>
+
+<form action="/accounting/funding" method="post" enctype="multipart/form-data">
+    <div class="tcs-form-section">
+        <div class="tcs-form-section-header">
+            <span class="tcs-step-badge">01</span>
+            <div>
+                <h2 class="h5 mb-0">Counterparties &amp; Vault Liquidity</h2>
+                <div class="small text-muted">Select the disbursing Cashier desk and beneficiary Merchant credit account.</div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <label class="form-label" for="cashierUserId">Disbursing Cashier Desk</label>
+                <select class="form-select mb-3" name="cashier_user_id" id="cashierUserId" onchange="window.tcsUpdateBalance('cashierUserId', 'cashierBalance')">
+                    {% for item in cashier_accounts %}
+                        <option value="{{ item.owner_user_id }}" data-balance="{{ item.current_balance }}" data-owner="{{ item.owner_user.full_name if item.owner_user else 'Cashier' }}">
+                            {{ item.owner_user.full_name if item.owner_user else "Cashier" }} — {{ item.current_balance|gmd }}
+                        </option>
+                    {% endfor %}
+                </select>
+                <div class="tcs-balance-readout">
+                    <span class="tcs-balance-readout-label">Available Vault Balance</span>
+                    <input class="form-control tcs-balance-readout-input" id="cashierBalance" type="text" readonly value="{{ cashier_accounts[0].current_balance|gmd if cashier_accounts else 'GMD 0.00' }}" />
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <label class="form-label" for="merchantUserId">Beneficiary Merchant / Debtor</label>
+                <select class="form-select mb-3" name="merchant_user_id" id="merchantUserId" onchange="window.tcsUpdateBalance('merchantUserId', 'merchantBalance')">
+                    {% for item in merchant_accounts %}
+                        <option value="{{ item.owner_user_id }}" data-balance="{{ item.current_balance }}" data-owner="{{ item.owner_user.full_name if item.owner_user else 'Merchant' }}">
+                            {{ item.owner_user.full_name if item.owner_user else "Merchant" }} — {{ item.current_balance|gmd }}
+                        </option>
+                    {% endfor %}
+                </select>
+                <div class="tcs-balance-readout">
+                    <span class="tcs-balance-readout-label">Current Facility Position</span>
+                    <input class="form-control tcs-balance-readout-input" id="merchantBalance" type="text" readonly value="{{ merchant_accounts[0].current_balance|gmd if merchant_accounts else 'GMD 0.00' }}" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tcs-form-section">
+        <div class="tcs-form-section-header">
+            <span class="tcs-step-badge">02</span>
+            <div>
+                <h2 class="h5 mb-0">Facility Principal &amp; Ledger Narration</h2>
+                <div class="small text-muted">Specify the principal disbursement value and unique audit reference.</div>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Disbursement Amount ({{ settings.currency_code }})</label>
+                <input class="form-control font-mono" type="number" step="0.01" min="0.01" name="amount" placeholder="0.00" required />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Transaction Reference</label>
+                <input class="form-control font-mono" name="reference_number" placeholder="FAC-2026-0200" required />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Ledger Narrative</label>
+                <input class="form-control" name="narrative" placeholder="Working capital tranche disbursement" required />
+            </div>
+        </div>
+    </div>
+
+    <div class="tcs-form-section">
+        <div class="tcs-form-section-header">
+            <span class="tcs-step-badge">03</span>
+            <div>
+                <h2 class="h5 mb-0">Amortization Schedule &amp; Supporting Dossier</h2>
+                <div class="small text-muted">Define the repayment window, cadence, and attach signed credit agreements.</div>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-3">
+                <label class="form-label">Repayment Start Date</label>
+                <input class="form-control" type="date" name="repayment_start_date" required />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Maturity / End Date</label>
+                <input class="form-control" type="date" name="repayment_end_date" required />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Installment Cadence</label>
+                <select class="form-select" name="payment_schedule_type">
+                    {% for option in schedule_types %}
+                        <option value="{{ option }}" {{ 'selected' if option == 'Monthly' else '' }}>{{ option }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Total Installments</label>
+                <input class="form-control font-mono" type="number" min="1" value="6" name="installment_count" />
+            </div>
+        </div>
+
+        <div class="tcs-upload-zone">
+            <label class="form-label mb-1">Supporting Credit Documentation (PDF, DOC, DOCX)</label>
+            <p class="small text-muted mb-2">Attach signed facility offer letters, KYC verification schedules, or collateral pledges.</p>
+            <input class="form-control" type="file" name="attachments" multiple accept=".pdf,.doc,.docx" />
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2">
+        <a href="/accounting" class="btn btn-outline-secondary btn-lg">Cancel</a>
+        <button class="btn btn-primary btn-lg" type="submit">
+            <span>Submit Facility for Approval</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+    </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        window.tcsUpdateBalance('cashierUserId', 'cashierBalance');
+        window.tcsUpdateBalance('merchantUserId', 'merchantBalance');
+    });
+</script>
+{% endblock %}

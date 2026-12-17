@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="tcs-page-header">
+    <div>
+        <span class="tcs-eyebrow tcs-eyebrow-sapphire">Double-Entry Journal</span>
+        <h1 class="tcs-page-title">General Ledger Entries</h1>
+        <p class="tcs-page-subtitle">Chronological journal of posted debits, credits, reversals, and running sub-account balances. Select any voucher reference to inspect or request an adjustment.</p>
+    </div>
+    <div class="tcs-action-cluster">
+        <a href="/accounting" class="btn btn-outline-secondary">Accounts Overview</a>
+        <a href="/accounting/funding" class="btn btn-primary">+ New Facility</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="tcs-table-toolbar">
+        <div class="tcs-search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" class="tcs-search-input" placeholder="Search voucher reference, account, type, or narrative..." data-tcs-table-search="ledgerTable" />
+        </div>
+        <span class="tcs-pill tcs-pill-neutral font-mono" data-tcs-table-count="ledgerTable">{{ entries|length }} entries</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle" id="ledgerTable">
+            <thead>
+                <tr>
+                    <th>Voucher Ref</th>
+                    <th>Sub-Account</th>
+                    <th>Classification</th>
+                    <th>Narrative</th>
+                    <th>Value Date</th>
+                    <th class="text-end">Amount</th>
+                    <th class="text-end">Running Balance</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for entry in entries %}
+                {% set is_debit = 'DEBIT' in entry.entry_type %}
+                {% set is_rev = 'REVERSAL' in entry.entry_type %}
+                {% set pill = 'tcs-pill-amber' if is_rev else ('tcs-pill-crimson' if is_debit else 'tcs-pill-emerald') %}
+                <tr>
+                    <td>
+                        <a href="/accounting/voucher/{{ entry.id }}" class="tcs-ref-chip">
+                            <span>{{ entry.reference_number }}</span>
+                            <span>↗</span>
+                        </a>
+                    </td>
+                    <td class="fw-semibold">{{ entry.account.account_name if entry.account else "Unknown" }}</td>
+                    <td><span class="tcs-pill {{ pill }} font-mono" style="font-size: 0.68rem;">{{ entry.entry_type }}</span></td>
+                    <td class="text-muted">{{ entry.narrative }}</td>
+                    <td class="font-mono small text-muted">{{ entry.created_at.strftime('%Y-%m-%d') }}</td>
+                    <td class="text-end font-mono fw-semibold">{{ entry.amount|gmd }}</td>
+                    <td class="text-end font-mono {{ 'text-danger' if entry.running_balance < 0 else 'text-dark' }}">{{ entry.running_balance|gmd }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

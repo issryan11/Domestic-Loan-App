@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% set use_auth_shell = true %}
+
+{% block auth_content %}
+<div class="tcs-auth-shell">
+    <section class="tcs-auth-showcase">
+        <div>
+            <a href="/" class="d-inline-flex align-items-center gap-3 text-decoration-none">
+                <span class="tcs-brand-mark">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2L3 7l9 5 9-5-9-5z" />
+                        <path d="M3 17l9 5 9-5" />
+                        <path d="M3 12l9 5 9-5" />
+                    </svg>
+                </span>
+                <span class="tcs-brand-copy">
+                    <span class="tcs-brand-title">
+                        TCS <span class="tcs-brand-edition">Sovereign</span>
+                    </span>
+                    <span class="tcs-brand-subtitle">Microfinance &amp; Treasury Core</span>
+                </span>
+            </a>
+
+            <div class="mt-5 pt-2">
+                <span class="tcs-eyebrow tcs-eyebrow-gold">
+                    <span class="tcs-pill-dot"></span>
+                    Private Microfinance Architecture &middot; FastAPI + PostgreSQL
+                </span>
+                <h1 class="tcs-auth-headline">
+                    Institutional credit &amp; treasury governance, engineered for precision.
+                </h1>
+                <p class="tcs-auth-lead mb-0">
+                    Originate commercial credit facilities, reconcile double-entry general ledger balances, govern amortization schedules, and enforce multi-tier maker-checker authority from a unified command deck.
+                </p>
+            </div>
+
+            <div class="tcs-auth-pillars">
+                <div class="tcs-auth-pillar">
+                    <span class="tcs-auth-pillar-icon">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+                    </span>
+                    <div>
+                        <div class="fw-semibold text-white small">Maker-Checker-Approver Controls</div>
+                        <div class="small" style="color: rgba(226,236,249,0.62);">Segregated authority across profile onboarding, facility funding, voucher amendments, and contra-reversals.</div>
+                    </div>
+                </div>
+                <div class="tcs-auth-pillar">
+                    <span class="tcs-auth-pillar-icon">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                    </span>
+                    <div>
+                        <div class="fw-semibold text-white small">PostgreSQL Double-Entry General Ledger</div>
+                        <div class="small" style="color: rgba(226,236,249,0.62);">Atomic balance reconciliation across Cashier vaults, Merchant credit lines, and GL control accounts.</div>
+                    </div>
+                </div>
+                <div class="tcs-auth-pillar">
+                    <span class="tcs-auth-pillar-icon">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                    </span>
+                    <div>
+                        <div class="fw-semibold text-white small">Unified Web Portal + OpenAPI v1</div>
+                        <div class="small" style="color: rgba(226,236,249,0.62);">Full REST API with JWT bearer tokens alongside executive PDF, Excel, and CSV regulatory extracts.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-4 small" style="color: rgba(226,236,249,0.46);">
+            <span>&copy; {{ now_year }} TCS Sovereign Microfinance &amp; Treasury Core</span>
+            <span class="tcs-mono">FASTAPI &middot; PG16 &middot; RBAC</span>
+        </div>
+    </section>
+
+    <section class="tcs-auth-stage">
+        <div class="tcs-auth-card">
+            <div class="mb-4">
+                <span class="tcs-eyebrow tcs-eyebrow-sapphire">Authenticated Access</span>
+                <h2 class="mt-1 mb-1">Sign in to your workstation</h2>
+                <p class="text-muted small mb-0">Enter your institutional operator credentials to access the ledger.</p>
+            </div>
+
+            {% if error_message %}
+                <div class="alert alert-danger py-2 px-3 small mb-3">{{ error_message }}</div>
+            {% endif %}
+
+            <form method="post" action="/auth/login">
+                <input type="hidden" name="next_url" value="{{ next_url }}" />
+
+                <div class="mb-3">
+                    <label for="loginEmail" class="form-label">Institutional Email</label>
+                    <input type="email" name="email" id="loginEmail" value="{{ prefill_email or '' }}" class="form-control" autocomplete="username" required placeholder="operator@tcs.local" />
+                </div>
+
+                <div class="mb-3">
+                    <label for="loginPassword" class="form-label">Password</label>
+                    <div class="position-relative">
+                        <input type="password" name="password" id="loginPassword" class="form-control pe-5" autocomplete="current-password" required placeholder="••••••••••••" />
+                        <button type="button"
+                                data-tcs-toggle-password="loginPassword"
+                                class="btn btn-sm position-absolute top-50 end-0 translate-middle-y me-1 border-0 shadow-none text-muted"
+                                style="background: transparent;"
+                                title="Toggle password visibility">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="remember_me" value="true" id="rememberMe" />
+                        <label class="form-check-label small text-muted" for="rememberMe">Keep workstation session active (7 days)</label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg w-100">
+                    <span>Authorize &amp; Enter Portal</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </button>
+            </form>
+
+            {% if is_dev %}
+            <div class="tcs-demo-cred-box">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="tcs-eyebrow" style="font-size: 0.66rem;">Sandbox Operator Quick-Fill</span>
+                    <span class="tcs-pill tcs-pill-gold" style="font-size: 0.65rem; padding: 0.12rem 0.5rem;">Dev Sandbox</span>
+                </div>
+                <div class="row g-2">
+                    <div class="col-6">
+                        <button type="button" class="tcs-demo-chip" onclick="fillDemo('admin@tcs.local','Admin@123')">
+                            <span class="fw-semibold">System Admin</span>
+                            <span class="tcs-mono text-muted">Admin</span>
+                        </button>
+                    </div>
+                    <div class="col-6">
+                        <button type="button" class="tcs-demo-chip" onclick="fillDemo('cashier1@tcs.local','Password@123')">
+                            <span class="fw-semibold">Cashier One</span>
+                            <span class="tcs-mono text-muted">Vault</span>
+                        </button>
+                    </div>
+                    <div class="col-6">
+                        <button type="button" class="tcs-demo-chip" onclick="fillDemo('merchant1@tcs.local','Password@123')">
+                            <span class="fw-semibold">Merchant One</span>
+                            <span class="tcs-mono text-muted">Client</span>
+                        </button>
+                    </div>
+                    <div class="col-6">
+                        <button type="button" class="tcs-demo-chip" onclick="fillDemo('debtor1@tcs.local','Password@123')">
+                            <span class="fw-semibold">Debtor One</span>
+                            <span class="tcs-mono text-muted">Credit</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top small">
+                <a href="/" class="text-muted">← Return to overview</a>
+                <a href="/auth/register" class="fw-semibold">Enroll new operator</a>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function fillDemo(email, password) {
+        const emailEl = document.getElementById('loginEmail');
+        const passEl = document.getElementById('loginPassword');
+        if (emailEl && passEl) {
+            emailEl.value = email;
+            passEl.value = password;
+            emailEl.focus();
+        }
+    }
+</script>
+{% endblock %}

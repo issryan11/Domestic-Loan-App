@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="tcs-page-header">
+    <div>
+        <span class="tcs-eyebrow tcs-eyebrow-sapphire">Forensic Event Stream</span>
+        <h1 class="tcs-page-title">Compliance Audit Trail</h1>
+        <p class="tcs-page-subtitle">Immutable chronological log of operator actions, credit facility underwriting, identity lifecycle requests, and supervisory decisions.</p>
+    </div>
+    <div class="tcs-action-cluster">
+        <span class="tcs-pill tcs-pill-navy font-mono">Immutable Log</span>
+    </div>
+</div>
+
+<div class="card">
+    <div class="tcs-table-toolbar">
+        <div class="tcs-search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" class="tcs-search-input" placeholder="Search event, operator, entity, or notes..." data-tcs-table-search="auditTable" />
+        </div>
+        <span class="tcs-pill tcs-pill-neutral font-mono" data-tcs-table-count="auditTable">{{ events|length }} events</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle" id="auditTable">
+            <thead>
+                <tr>
+                    <th>Timestamp (UTC)</th>
+                    <th>Event Action</th>
+                    <th>Domain Entity</th>
+                    <th>Actor</th>
+                    <th>Subject</th>
+                    <th>Description</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in events %}
+                {% set pill = 'tcs-pill-emerald' if 'Approved' in item.action else ('tcs-pill-crimson' if ('Rejected' in item.action or 'Deleted' in item.action) else 'tcs-pill-sapphire') %}
+                <tr>
+                    <td class="font-mono small text-muted">{{ item.created_at|dt }}</td>
+                    <td><span class="tcs-pill {{ pill }}">{{ item.action }}</span></td>
+                    <td><span class="tcs-ref-chip">{{ item.entity_type }}</span></td>
+                    <td class="fw-medium">{{ item.performed_by_user.full_name if item.performed_by_user else "System" }}</td>
+                    <td class="text-muted">{{ item.target_user.full_name if item.target_user else "—" }}</td>
+                    <td>{{ item.description }}</td>
+                    <td class="small text-muted">{{ item.notes or "—" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

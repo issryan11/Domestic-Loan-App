@@ -1,0 +1,22 @@
+[project]
+name = "tcs-sovereign-fastapi"
+version = "2.6.0"
+description = "TCS Sovereign Institutional Microfinance, Treasury & Credit Governance Platform (FastAPI + PostgreSQL)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "sqlalchemy>=2.0.35",
+    "psycopg[binary]>=3.2.0",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "jinja2>=3.1.4",
+    "python-multipart>=0.0.12",
+    "itsdangerous>=2.2.0",
+    "pyjwt>=2.9.0",
+    "bcrypt>=4.2.0",
+    "openpyxl>=3.1.5",
+    "reportlab>=4.2.5",
+    "email-validator>=2.2.0",
+]

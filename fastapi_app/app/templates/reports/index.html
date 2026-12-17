@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="tcs-page-header">
+    <div>
+        <span class="tcs-eyebrow tcs-eyebrow-sapphire">Regulatory &amp; Portfolio Intelligence</span>
+        <h1 class="tcs-page-title">Reporting &amp; Data Extracts</h1>
+        <p class="tcs-page-subtitle">Generate structured credit facility reports for executive committee review and external compliance filings.</p>
+    </div>
+    <div class="tcs-action-cluster">
+        <a class="btn btn-outline-primary" href="/reports/export/csv">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Export CSV</span>
+        </a>
+        <a class="btn btn-outline-success" href="/reports/export/excel">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <span>Export Excel</span>
+        </a>
+        <a class="btn btn-primary" href="/reports/export/pdf">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>Download PDF</span>
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="tcs-table-toolbar">
+        <div class="tcs-search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" class="tcs-search-input" placeholder="Filter facility records..." data-tcs-table-search="reportsTable" />
+        </div>
+        <span class="tcs-pill tcs-pill-neutral font-mono" data-tcs-table-count="reportsTable">{{ rows|length }} records</span>
+    </div>
+
+    {% if not rows %}
+        <div class="tcs-empty-state">
+            <h3 class="h5 mb-1">No facility requests in current window</h3>
+            <p class="text-muted small mb-0">Originate credit facilities in the Facility Pipeline to populate regulatory extracts.</p>
+        </div>
+    {% else %}
+        <div class="table-responsive">
+            <table class="table align-middle" id="reportsTable">
+                <thead>
+                    <tr>
+                        {% for column in columns %}
+                            <th class="{{ 'text-end' if 'Amount' in column else '' }}">{{ column }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                    <tr>
+                        {% for column in columns %}
+                            {% set cell = row.get(column, '') %}
+                            <td class="{{ 'text-end font-mono fw-semibold' if 'Amount' in column else '' }}">
+                                {% if column == 'Reference' %}
+                                    <span class="tcs-ref-chip">{{ cell }}</span>
+                                {% elif column == 'Status' %}
+                                    {% set pill = 'tcs-pill-emerald' if cell == 'Approved' else ('tcs-pill-crimson' if cell == 'Rejected' else 'tcs-pill-amber') %}
+                                    <span class="tcs-pill {{ pill }}">{{ cell }}</span>
+                                {% else %}
+                                    {{ cell }}
+                                {% endif %}
+                            </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

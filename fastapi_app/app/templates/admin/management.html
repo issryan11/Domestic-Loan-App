@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="tcs-page-header">
+    <div>
+        <span class="tcs-eyebrow tcs-eyebrow-sapphire">Platform Administration</span>
+        <h1 class="tcs-page-title">Operational Management Hub</h1>
+        <p class="tcs-page-subtitle">Centralized control plane for RBAC role definitions, General Ledger control accounts, dynamic KYC parameterization, and forensic auditing.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6 col-xl-4">
+        <a href="/profiles" class="card tcs-card-interactive h-100 text-decoration-none">
+            <div class="card-body d-flex flex-column justify-content-between gap-3">
+                <div>
+                    <span class="tcs-kpi-icon tcs-kpi-icon-sapphire mb-3">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                    </span>
+                    <h3 class="h5 mb-1">Identity &amp; KYC Profiles</h3>
+                    <p class="text-muted small mb-0">Provision, amend, reset credentials, and supervise staff and counterparty profiles.</p>
+                </div>
+                <span class="small fw-semibold text-primary">Open Directory →</span>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-6 col-xl-4">
+        <a href="/admin/roles" class="card tcs-card-interactive h-100 text-decoration-none">
+            <div class="card-body d-flex flex-column justify-content-between gap-3">
+                <div>
+                    <span class="tcs-kpi-icon tcs-kpi-icon-gold mb-3">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    </span>
+                    <h3 class="h5 mb-1">Roles &amp; Authority Hierarchy</h3>
+                    <p class="text-muted small mb-0">Define and maintain Maker, Checker, Approver, Cashier, and Branch entitlements.</p>
+                </div>
+                <span class="small fw-semibold text-primary">Manage Roles →</span>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-6 col-xl-4">
+        <a href="/accounting" class="card tcs-card-interactive h-100 text-decoration-none">
+            <div class="card-body d-flex flex-column justify-content-between gap-3">
+                <div>
+                    <span class="tcs-kpi-icon tcs-kpi-icon-emerald mb-3">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                    </span>
+                    <h3 class="h5 mb-1">Treasury &amp; Ledger Posting</h3>
+                    <p class="text-muted small mb-0">Monitor sub-account balances, originate merchant facilities, and review journal entries.</p>
+                </div>
+                <span class="small fw-semibold text-primary">Open Treasury →</span>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-6 col-xl-4">
+        <a href="/admin/gl-accounts" class="card tcs-card-interactive h-100 text-decoration-none">
+            <div class="card-body d-flex flex-column justify-content-between gap-3">
+                <div>
+                    <span class="tcs-kpi-icon tcs-kpi-icon-gold mb-3">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 20 7 4 7"/><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="12" y1="18" x2="12" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/></svg>
+                    </span>
+                    <h3 class="h5 mb-1">General Ledger Control</h3>
+                    <p class="text-muted small mb-0">Configure chart of control accounts, account codes, and active posting status.</p>
+                </div>
+                <span class="small fw-semibold text-primary">Manage GL Accounts →</span>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-6 col-xl-4">
+        <a href="/admin/parameterization" class="card tcs-card-interactive h-100 text-decoration-none">
+            <div class="card-body d-flex flex-column justify-content-between gap-3">
+                <div>
+                    <span class="tcs-kpi-icon tcs-kpi-icon-sapphire mb-3">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
+                    </span>
+                    <h3 class="h5 mb-1">KYC Parameterization</h3>
+                    <p class="text-muted small mb-0">Control screen-level and field-level visibility and mandatory rules without code changes.</p>
+                </div>
+                <span class="small fw-semibold text-primary">Configure Matrix →</span>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-6 col-xl-4">
+        <a href="/facilities" class="card tcs-card-interactive h-100 text-decoration-none">
+            <div class="card-body d-flex flex-column justify-content-between gap-3">
+                <div>
+                    <span class="tcs-kpi-icon mb-3">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    </span>
+                    <h3 class="h5 mb-1">Credit Facility Pipeline</h3>
+                    <p class="text-muted small mb-0">Originate and sanction commercial credit requests across SME and Agribusiness sectors.</p>
+                </div>
+                <span class="small fw-semibold text-primary">Open Pipeline →</span>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-6 col-xl-4">
+        <a href="/reports" class="card tcs-card-interactive h-100 text-decoration-none">
+            <div class="card-body d-flex flex-column justify-content-between gap-3">
+                <div>
+                    <span class="tcs-kpi-icon tcs-kpi-icon-emerald mb-3">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    </span>
+                    <h3 class="h5 mb-1">Regulatory Reports</h3>
+                    <p class="text-muted small mb-0">Export credit facility and compliance reports as executive PDF, Excel, or CSV.</p>
+                </div>
+                <span class="small fw-semibold text-primary">Open Reports →</span>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-6 col-xl-4">
+        <a href="/audit-trail" class="card tcs-card-interactive h-100 text-decoration-none">
+            <div class="card-body d-flex flex-column justify-content-between gap-3">
+                <div>
+                    <span class="tcs-kpi-icon tcs-kpi-icon-crimson mb-3">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    </span>
+                    <h3 class="h5 mb-1">Compliance Audit Trail</h3>
+                    <p class="text-muted small mb-0">Inspect the immutable forensic record of profile, facility, and approval events.</p>
+                </div>
+                <span class="small fw-semibold text-primary">Inspect Audit Log →</span>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-6 col-xl-4">
+        <a href="/docs" target="_blank" rel="noopener" class="card tcs-card-interactive h-100 text-decoration-none">
+            <div class="card-body d-flex flex-column justify-content-between gap-3">
+                <div>
+                    <span class="tcs-kpi-icon tcs-kpi-icon-sapphire mb-3">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                    </span>
+                    <h3 class="h5 mb-1">OpenAPI v1 Gateway</h3>
+                    <p class="text-muted small mb-0">Interactive Swagger documentation for JWT authentication and programmatic banking APIs.</p>
+                </div>
+                <span class="small fw-semibold text-primary">Open Swagger UI ↗</span>
+            </div>
+        </a>
+    </div>
+</div>
+{% endblock %}

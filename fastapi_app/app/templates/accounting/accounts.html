@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="tcs-page-header">
+    <div>
+        <span class="tcs-eyebrow tcs-eyebrow-sapphire">Treasury &amp; Sub-Ledgers</span>
+        <h1 class="tcs-page-title">Account Ledger Overview</h1>
+        <p class="tcs-page-subtitle">Real-time PostgreSQL balances across Cashier disbursement vaults, Merchant credit facilities, and General Ledger control accounts.</p>
+    </div>
+    <div class="tcs-action-cluster">
+        <a href="/accounting/funding" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+            <span>Fund Merchant</span>
+        </a>
+        <a href="/accounting/repayment" class="btn btn-success">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Record Repayment</span>
+        </a>
+        <a href="/accounting/schedules" class="btn btn-outline-primary">Schedules</a>
+        <a href="/accounting/ledger" class="btn btn-outline-secondary">Journal</a>
+        {% if current_user.has_any_role(AppRoles.ADMIN, AppRoles.APPROVER, AppRoles.CHECKER, AppRoles.BRANCH_MANAGER) %}
+        <a href="/accounting/approvals" class="btn btn-warning">
+            <span class="tcs-pill-dot"></span>
+            <span>Approvals ({{ nav_counts.tx_pending }})</span>
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="tcs-kpi-card">
+            <div class="tcs-kpi-top"><span class="tcs-kpi-label">Active Sub-Accounts</span></div>
+            <div class="tcs-kpi-value font-mono">{{ accounts|length }}</div>
+            <div class="tcs-kpi-foot"><span>Double-entry tracked</span></div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="tcs-kpi-card">
+            <div class="tcs-kpi-top"><span class="tcs-kpi-label">Cashier Vault Liquidity</span></div>
+            <div class="tcs-kpi-value font-mono">{{ cashier_liquidity|gmd }}</div>
+            <div class="tcs-kpi-foot"><span>Available for disbursement</span></div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="tcs-kpi-card">
+            <div class="tcs-kpi-top"><span class="tcs-kpi-label">Client Credit Drawn</span></div>
+            <div class="tcs-kpi-value font-mono">{{ credit_exposure|gmd }}</div>
+            <div class="tcs-kpi-foot"><span>Merchant &amp; Debtor exposure</span></div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="tcs-kpi-card">
+            <div class="tcs-kpi-top"><span class="tcs-kpi-label">General Ledger Control</span></div>
+            <div class="tcs-kpi-value font-mono">{{ gl_balance|gmd }}</div>
+            <div class="tcs-kpi-foot"><span>Control account position</span></div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="tcs-table-toolbar">
+        <div class="tcs-search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" class="tcs-search-input" placeholder="Filter by account code, owner, or role..." data-tcs-table-search="accountsTable" />
+        </div>
+        <span class="tcs-pill tcs-pill-neutral font-mono" data-tcs-table-count="accountsTable">{{ accounts|length }} records</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle" id="accountsTable">
+            <thead>
+                <tr>
+                    <th>Account Code</th>
+                    <th>Account Designation</th>
+                    <th>Classification</th>
+                    <th>Beneficial Owner</th>
+                    <th>Status</th>
+                    <th class="text-end">Current Balance</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for account in accounts %}
+                {% set role_val = account.account_role_type.value %}
+                {% set owner_name = account.owner_user.full_name if account.owner_user else "System Control" %}
+                {% set pill = 'tcs-pill-gold' if role_val == 'GeneralLedger' else ('tcs-pill-sapphire' if role_val == 'Cashier' else ('tcs-pill-navy' if role_val == 'Merchant' else 'tcs-pill-amber')) %}
+                <tr>
+                    <td><span class="tcs-ref-chip">{{ account.account_number }}</span></td>
+                    <td class="fw-semibold">{{ account.account_name }}</td>
+                    <td><span class="tcs-pill {{ pill }}">{{ role_val }}</span></td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="tcs-avatar tcs-avatar-sm tcs-avatar-light">{{ owner_name[0]|upper }}</span>
+                            <span>{{ owner_name }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="tcs-pill {{ 'tcs-pill-emerald' if account.is_active else 'tcs-pill-neutral' }}">
+                            <span class="tcs-pill-dot"></span>
+                            {{ "Active" if account.is_active else "Disabled" }}
+                        </span>
+                    </td>
+                    <td class="text-end font-mono fw-bold {{ 'text-danger' if account.current_balance < 0 else 'text-dark' }}">
+                        {{ account.current_balance|gmd }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

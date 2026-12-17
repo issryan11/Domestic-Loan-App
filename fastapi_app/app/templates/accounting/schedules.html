@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="tcs-page-header">
+    <div>
+        <span class="tcs-eyebrow tcs-eyebrow-sapphire">Amortization &amp; Tenor Management</span>
+        <h1 class="tcs-page-title">Facility Payment Schedules</h1>
+        <p class="tcs-page-subtitle">Monitor active facility tenors, installment cadences, attached collateral dossiers, and restructure maturity dates.</p>
+    </div>
+    <div class="tcs-action-cluster">
+        <a href="/accounting/funding" class="btn btn-primary">+ Originate Facility</a>
+        <a href="/accounting" class="btn btn-outline-secondary">Accounts Overview</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="tcs-table-toolbar">
+        <div class="tcs-search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" class="tcs-search-input" placeholder="Search schedule reference or merchant..." data-tcs-table-search="schedulesTable" />
+        </div>
+        <span class="tcs-pill tcs-pill-neutral font-mono" data-tcs-table-count="schedulesTable">{{ schedules|length }} schedules</span>
+    </div>
+
+    {% if not schedules %}
+        <div class="tcs-empty-state">
+            <h3 class="h5 mb-1">No amortization schedules active</h3>
+            <p class="text-muted small mb-3">Originate a merchant funding facility to establish its repayment schedule.</p>
+            <a href="/accounting/funding" class="btn btn-sm btn-primary">Fund Merchant</a>
+        </div>
+    {% else %}
+        <div class="table-responsive">
+            <table class="table align-middle" id="schedulesTable">
+                <thead>
+                    <tr>
+                        <th>Facility Ref</th>
+                        <th>Merchant</th>
+                        <th>Cashier Desk</th>
+                        <th>Tenor Window</th>
+                        <th>Cadence</th>
+                        <th>Installments</th>
+                        <th>Dossier</th>
+                        <th>Notes</th>
+                        <th class="text-end">Manage</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for schedule in schedules %}
+                    {% set edit_id = 'sched-edit-' ~ schedule.id %}
+                    <tr>
+                        <td><span class="tcs-ref-chip">{{ schedule.funding_reference_number }}</span></td>
+                        <td class="fw-semibold">{{ schedule.merchant_user.full_name if schedule.merchant_user else "Unknown" }}</td>
+                        <td class="text-muted">{{ schedule.cashier_user.full_name if schedule.cashier_user else "Unknown" }}</td>
+                        <td class="font-mono small">{{ schedule.repayment_start_date|dshort }} &rarr; {{ schedule.repayment_end_date|dshort }}</td>
+                        <td><span class="tcs-pill tcs-pill-sapphire">{{ schedule.schedule_type.value }}</span></td>
+                        <td class="font-mono fw-semibold">{{ schedule.installment_count }}</td>
+                        <td>
+                            <span class="tcs-pill {{ 'tcs-pill-emerald' if schedule.documents|length > 0 else 'tcs-pill-neutral' }} font-mono">
+                                {{ schedule.documents|length }} {{ "file" if schedule.documents|length == 1 else "files" }}
+                            </span>
+                        </td>
+                        <td class="small text-muted" style="max-width: 220px;">{{ schedule.notes or "—" }}</td>
+                        <td class="text-end">
+                            <button type="button" class="btn btn-sm btn-outline-primary" data-tcs-toggle-edit="{{ edit_id }}">Restructure</button>
+                        </td>
+                    </tr>
+                    <tr id="{{ edit_id }}" class="d-none" data-tcs-empty-row="true">
+                        <td colspan="9" style="background: var(--tcs-surface-subtle) !important;">
+                            <form action="/accounting/schedules/{{ schedule.id }}/update" method="post" class="row g-2 align-items-end p-2">
+                                <div class="col-md-2">
+                                    <label class="form-label small mb-1">Cadence</label>
+                                    <select class="form-select form-select-sm" name="schedule_type">
+                                        {% for opt in schedule_types %}
+                                            <option value="{{ opt }}" {{ 'selected' if schedule.schedule_type.value == opt else '' }}>{{ opt }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label small mb-1">Start Date</label>
+                                    <input class="form-control form-control-sm" type="date" name="repayment_start_date" value="{{ schedule.repayment_start_date.strftime('%Y-%m-%d') }}" />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label small mb-1">Maturity Date</label>
+                                    <input class="form-control form-control-sm" type="date" name="repayment_end_date" value="{{ schedule.repayment_end_date.strftime('%Y-%m-%d') }}" />
+                                </div>
+                                <div class="col-md-1">
+                                    <label class="form-label small mb-1">Count</label>
+                                    <input class="form-control form-control-sm font-mono" type="number" min="1" name="installment_count" value="{{ schedule.installment_count }}" />
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small mb-1">Notes</label>
+                                    <input class="form-control form-control-sm" type="text" name="notes" value="{{ schedule.notes or '' }}" />
+                                </div>
+                                <div class="col-md-2 d-flex gap-2">
+                                    <button type="submit" class="btn btn-sm btn-primary flex-grow-1">Save</button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" data-tcs-toggle-edit="{{ edit_id }}">Close</button>
+                                </div>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

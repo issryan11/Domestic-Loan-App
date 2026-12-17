@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% set account_owner = entry.account.owner_user.full_name if (entry.account and entry.account.owner_user) else "System Control" %}
+{% set counter_owner = entry.counter_account.owner_user.full_name if (entry.counter_account and entry.counter_account.owner_user) else "System Control" %}
+{% set is_debit = 'DEBIT' in entry.entry_type %}
+
+<div class="tcs-page-header">
+    <div>
+        <span class="tcs-eyebrow tcs-eyebrow-sapphire">Immutable Journal Voucher</span>
+        <h1 class="tcs-page-title d-flex flex-wrap align-items-center gap-2">
+            <span>Voucher</span>
+            <span class="tcs-ref-chip" style="font-size: 0.95rem;">{{ entry.reference_number }}</span>
+        </h1>
+        <p class="tcs-page-subtitle">Posted ledger record and dual-control amendment / contra-reversal submission controls.</p>
+    </div>
+    <div class="tcs-action-cluster">
+        <a href="/accounting/ledger" class="btn btn-outline-secondary">← Back to General Ledger</a>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <div>
+            <span class="tcs-eyebrow">Settlement Record</span>
+            <h2 class="h5 mb-0 mt-1">{{ entry.account.account_name if entry.account else "Ledger Account" }}</h2>
+        </div>
+        <span class="tcs-pill {{ 'tcs-pill-crimson' if is_debit else 'tcs-pill-emerald' }} font-mono">{{ entry.entry_type }}</span>
+    </div>
+    <div class="card-body">
+        <div class="tcs-meta-grid">
+            <div class="tcs-meta-item">
+                <div class="tcs-meta-label">Posted Amount</div>
+                <div class="tcs-meta-value font-mono fs-5">{{ entry.amount|gmd }}</div>
+            </div>
+            <div class="tcs-meta-item">
+                <div class="tcs-meta-label">Running Balance After</div>
+                <div class="tcs-meta-value font-mono fs-5">{{ entry.running_balance|gmd }}</div>
+            </div>
+            <div class="tcs-meta-item">
+                <div class="tcs-meta-label">Timestamp (UTC)</div>
+                <div class="tcs-meta-value font-mono">{{ entry.created_at|dt }}</div>
+            </div>
+            <div class="tcs-meta-item">
+                <div class="tcs-meta-label">Source Owner</div>
+                <div class="tcs-meta-value">{{ account_owner }}</div>
+            </div>
+            <div class="tcs-meta-item">
+                <div class="tcs-meta-label">Counterparty</div>
+                <div class="tcs-meta-value">{{ counter_owner }}</div>
+            </div>
+            <div class="tcs-meta-item">
+                <div class="tcs-meta-label">Originating Operator</div>
+                <div class="tcs-meta-value">{{ entry.created_by_user.full_name if entry.created_by_user else "System" }}</div>
+            </div>
+        </div>
+        <div class="tcs-meta-item mt-3">
+            <div class="tcs-meta-label">Journal Narration</div>
+            <div class="tcs-meta-value fw-normal">{{ entry.narrative }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <div>
+                    <span class="tcs-eyebrow tcs-eyebrow-sapphire">Maker Amendment</span>
+                    <h3 class="h5 mb-0 mt-1">Request Edit Approval</h3>
+                </div>
+                <span class="tcs-pill tcs-pill-sapphire">Requires Checker</span>
+            </div>
+            <div class="card-body">
+                <form action="/accounting/voucher/{{ entry.id }}/edit" method="post">
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label class="form-label">Amended Amount</label>
+                            <input class="form-control font-mono" type="number" step="0.01" min="0.01" name="amount" value="{{ entry.amount }}" required />
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label">Amended Reference</label>
+                            <input class="form-control font-mono" name="reference_number" value="{{ entry.reference_number }}" required />
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Amended Narrative</label>
+                        <textarea class="form-control" name="narrative" rows="3" required>{{ entry.narrative }}</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Submit Edit for Approval</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <div>
+                    <span class="tcs-eyebrow text-danger">Contra-Entry Control</span>
+                    <h3 class="h5 mb-0 mt-1">Request Reversal Approval</h3>
+                </div>
+                <span class="tcs-pill tcs-pill-crimson">Contra Posting</span>
+            </div>
+            <div class="card-body">
+                <form action="/accounting/voucher/{{ entry.id }}/reverse" method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Reversal Justification</label>
+                        <textarea class="form-control" name="notes" rows="5" placeholder="Document the audit justification for reversing this posted voucher..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-danger">Submit Reversal for Approval</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

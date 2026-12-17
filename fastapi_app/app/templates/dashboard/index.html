@@ -1,0 +1,371 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Signature Obsidian Sovereign Hero -->
+<section class="tcs-hero-vault">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+        <div>
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <span class="tcs-eyebrow tcs-eyebrow-gold">
+                    <span class="tcs-pill-dot"></span>
+                    {{ "Client Credit Facility" if is_debtor_dashboard else "Institutional Command Deck" }}
+                </span>
+                <span class="tcs-pill tcs-pill-gold-dark">{{ user_role }}</span>
+            </div>
+            <h1 class="mb-1">
+                {{ ("Welcome back, " ~ current_user.full_name) if current_user else "TCS Sovereign Microfinance & Treasury Core" }}
+            </h1>
+            <p class="mb-0" style="color: rgba(226, 236, 249, 0.68); max-width: 64ch; font-size: 0.93rem;">
+                {{ "Real-time visibility into your credit facility utilization, amortization progress, and scheduled obligations."
+                   if is_debtor_dashboard
+                   else "Consolidated PostgreSQL double-entry liquidity, credit facility origination pipeline, and maker-checker governance telemetry." }}
+            </p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            {% if current_user %}
+                <a href="/accounting/funding" class="btn btn-sapphire">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+                    <span>Fund Facility</span>
+                </a>
+                <a href="/accounting/repayment" class="btn btn-glass-dark">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>Record Repayment</span>
+                </a>
+                <a href="/facilities" class="btn btn-glass-dark">
+                    <span>Facility Pipeline</span>
+                </a>
+            {% else %}
+                <a href="/auth/login" class="btn btn-sapphire">
+                    <span>Sign In to Workstation</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </a>
+                <a href="/auth/register" class="btn btn-glass-dark">
+                    <span>Operator Enrollment</span>
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if is_admin_dashboard or is_general_dashboard %}
+    <div class="tcs-hero-metric-strip">
+        <div>
+            <div class="tcs-hero-stat-label">Cashier Vault Liquidity</div>
+            <div class="tcs-hero-stat-value">{{ total_portal_balance|gmd }}</div>
+        </div>
+        <div>
+            <div class="tcs-hero-stat-label">Cumulative Disbursed</div>
+            <div class="tcs-hero-stat-value">{{ total_disbursed|gmd }}</div>
+        </div>
+        <div>
+            <div class="tcs-hero-stat-label">Principal Recovered</div>
+            <div class="tcs-hero-stat-value" style="color: #6ee7b7;">{{ total_repaid|gmd }}</div>
+        </div>
+        <div>
+            <div class="tcs-hero-stat-label">Active Credit Exposure</div>
+            <div class="tcs-hero-stat-value" style="color: #93c5fd;">{{ total_outstanding|gmd }}</div>
+        </div>
+    </div>
+    {% elif is_debtor_dashboard %}
+    <div class="tcs-hero-metric-strip">
+        <div>
+            <div class="tcs-hero-stat-label">Facility Principal Drawn</div>
+            <div class="tcs-hero-stat-value">{{ amount_taken|gmd }}</div>
+        </div>
+        <div>
+            <div class="tcs-hero-stat-label">Principal Settled</div>
+            <div class="tcs-hero-stat-value" style="color: #6ee7b7;">{{ amount_paid|gmd }}</div>
+        </div>
+        <div>
+            <div class="tcs-hero-stat-label">Total Payable (Incl. Penalty)</div>
+            <div class="tcs-hero-stat-value" style="color: #93c5fd;">{{ (amount_outstanding + penalty_amount)|gmd }}</div>
+        </div>
+    </div>
+    {% endif %}
+</section>
+
+{% if is_admin_dashboard %}
+    <!-- Primary Treasury Bento Grid -->
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="tcs-kpi-card">
+                <div class="tcs-kpi-top">
+                    <span class="tcs-kpi-label">Registered Profiles</span>
+                    <span class="tcs-kpi-icon tcs-kpi-icon-sapphire">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    </span>
+                </div>
+                <div class="tcs-kpi-value font-mono">{{ total_users }}</div>
+                <div class="tcs-kpi-foot">
+                    <span>{{ active_users }} active ({{ active_rate }}%)</span>
+                    <span class="tcs-pill tcs-pill-emerald">KYC Enforced</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="tcs-kpi-card">
+                <div class="tcs-kpi-top">
+                    <span class="tcs-kpi-label">Cashier Vault Desks</span>
+                    <span class="tcs-kpi-icon tcs-kpi-icon-gold">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                    </span>
+                </div>
+                <div class="tcs-kpi-value font-mono">{{ total_cashiers }}</div>
+                <div class="tcs-kpi-foot">
+                    <span>Active liquidity desks</span>
+                    <a href="/accounting" class="fw-semibold">Accounts →</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="tcs-kpi-card">
+                <div class="tcs-kpi-top">
+                    <span class="tcs-kpi-label">Credit Counterparties</span>
+                    <span class="tcs-kpi-icon tcs-kpi-icon-emerald">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    </span>
+                </div>
+                <div class="tcs-kpi-value font-mono">{{ total_debtors }}</div>
+                <div class="tcs-kpi-foot">
+                    <span>{{ total_merchants }} commercial merchants</span>
+                    <a href="/profiles" class="fw-semibold">Directory →</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="tcs-kpi-card">
+                <div class="tcs-kpi-top">
+                    <span class="tcs-kpi-label">Penalty &amp; Arrears</span>
+                    <span class="tcs-kpi-icon tcs-kpi-icon-crimson">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    </span>
+                </div>
+                <div class="tcs-kpi-value font-mono">{{ total_penalty|gmd }}</div>
+                <div class="tcs-kpi-foot">
+                    <span>{{ total_missed_payments }} missed installments</span>
+                    <span class="tcs-pill {{ 'tcs-pill-crimson' if total_missed_payments > 0 else 'tcs-pill-emerald' }}">
+                        {{ "Watchlist" if total_missed_payments > 0 else "Performing" }}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Portfolio Telemetry & Live Ledger Activity -->
+    <div class="row g-4 mb-4">
+        <div class="col-12 col-lg-5">
+            <div class="card h-100">
+                <div class="card-header">
+                    <div>
+                        <span class="tcs-eyebrow">Portfolio Telemetry</span>
+                        <h3 class="h5 mb-0 mt-1">Recovery &amp; Supervision</h3>
+                    </div>
+                    <span class="tcs-pill tcs-pill-sapphire font-mono">{{ repayment_rate }}% Recovered</span>
+                </div>
+                <div class="card-body d-flex flex-column justify-content-between gap-4">
+                    <div>
+                        <div class="d-flex justify-content-between small mb-2">
+                            <span class="text-muted fw-medium">Principal Amortization Ratio</span>
+                            <span class="font-mono fw-semibold">{{ total_repaid|gmd }} / {{ total_disbursed|gmd }}</span>
+                        </div>
+                        <div class="tcs-meter-track">
+                            <div class="tcs-meter-fill tcs-meter-fill-emerald" style="width: {{ repayment_rate }}%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <a href="/accounting/approvals" class="tcs-meta-item text-decoration-none d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-semibold text-dark">Transaction Approval Queue</div>
+                                <div class="small text-muted">Authorize disbursements, edits, and contra-reversals.</div>
+                            </div>
+                            <span class="tcs-ref-chip">{{ nav_counts.tx_pending }} Pending →</span>
+                        </a>
+                        <a href="/facilities" class="tcs-meta-item text-decoration-none d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-semibold text-dark">Credit Facility Pipeline</div>
+                                <div class="small text-muted">Review SME, Trade Finance, and Agribusiness applications.</div>
+                            </div>
+                            <span class="tcs-ref-chip">{{ nav_counts.facility_pending }} In Review →</span>
+                        </a>
+                        {% if current_user.has_any_role(AppRoles.ADMIN) %}
+                        <a href="/admin/parameterization" class="tcs-meta-item text-decoration-none d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-semibold text-dark">Dynamic KYC Parameterization</div>
+                                <div class="small text-muted">Govern Maker/Checker field rules at runtime.</div>
+                            </div>
+                            <span class="tcs-ref-chip">Matrix →</span>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-7">
+            <div class="card h-100">
+                <div class="card-header">
+                    <div>
+                        <span class="tcs-eyebrow">Real-Time Double-Entry Stream</span>
+                        <h3 class="h5 mb-0 mt-1">Recent General Ledger Postings</h3>
+                    </div>
+                    <a href="/accounting/ledger" class="btn btn-sm btn-outline-primary">Full Journal →</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Voucher</th>
+                                <th>Sub-Account</th>
+                                <th>Type</th>
+                                <th class="text-end">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for e in recent_entries %}
+                            <tr>
+                                <td><a href="/accounting/voucher/{{ e.id }}" class="tcs-ref-chip">{{ e.reference_number }}</a></td>
+                                <td class="fw-medium">{{ e.account.account_name if e.account else "Ledger" }}</td>
+                                <td>
+                                    <span class="tcs-pill {{ 'tcs-pill-crimson' if 'DEBIT' in e.entry_type else 'tcs-pill-emerald' }} font-mono" style="font-size: 0.67rem;">
+                                        {{ e.entry_type }}
+                                    </span>
+                                </td>
+                                <td class="text-end font-mono fw-semibold">{{ e.amount|gmd }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+
+{% if is_debtor_dashboard %}
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="tcs-kpi-card">
+                <div class="tcs-kpi-top"><span class="tcs-kpi-label">Facility Principal</span></div>
+                <div class="tcs-kpi-value font-mono">{{ amount_taken|gmd }}</div>
+                <div class="tcs-kpi-foot"><span>Disbursed credit</span></div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="tcs-kpi-card">
+                <div class="tcs-kpi-top"><span class="tcs-kpi-label">Amount Settled</span></div>
+                <div class="tcs-kpi-value font-mono">{{ amount_paid|gmd }}</div>
+                <div class="tcs-kpi-foot"><span>{{ debtor_progress }}% amortized</span></div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="tcs-kpi-card">
+                <div class="tcs-kpi-top"><span class="tcs-kpi-label">Principal Outstanding</span></div>
+                <div class="tcs-kpi-value font-mono">{{ amount_outstanding|gmd }}</div>
+                <div class="tcs-kpi-foot"><span>Remaining balance</span></div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="tcs-kpi-card">
+                <div class="tcs-kpi-top"><span class="tcs-kpi-label">Missed Installments</span></div>
+                <div class="tcs-kpi-value font-mono">{{ missed_count }}</div>
+                <div class="tcs-kpi-foot"><span>Penalty: {{ penalty_amount|gmd }}</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <span class="tcs-eyebrow">Amortization Progress</span>
+                <h3 class="h5 mb-0 mt-1">Repayment Obligations</h3>
+            </div>
+            <span class="tcs-pill {{ 'tcs-pill-amber' if missed_count > 0 else 'tcs-pill-emerald' }}">
+                {{ "Arrears Recorded" if missed_count > 0 else "In Good Standing" }}
+            </span>
+        </div>
+        <div class="card-body">
+            <div class="mb-3">
+                <div class="tcs-meter-track">
+                    <div class="tcs-meter-fill tcs-meter-fill-emerald" style="width: {{ debtor_progress }}%;"></div>
+                </div>
+            </div>
+            <div class="tcs-meta-grid">
+                <div class="tcs-meta-item">
+                    <div class="tcs-meta-label">Accrued Penalty</div>
+                    <div class="tcs-meta-value font-mono">{{ penalty_amount|gmd }}</div>
+                </div>
+                <div class="tcs-meta-item">
+                    <div class="tcs-meta-label">Total Payable</div>
+                    <div class="tcs-meta-value font-mono">{{ (amount_outstanding + penalty_amount)|gmd }}</div>
+                </div>
+                <div class="tcs-meta-item">
+                    <div class="tcs-meta-label">Missed Payment Count</div>
+                    <div class="tcs-meta-value font-mono">{{ missed_count }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+
+{% if is_general_dashboard %}
+    <div class="row g-4">
+        <div class="col-12 col-md-6 col-xl-3">
+            <a href="/facilities" class="card tcs-card-interactive h-100 text-decoration-none">
+                <div class="card-body d-flex flex-column justify-content-between gap-3">
+                    <div>
+                        <span class="tcs-kpi-icon tcs-kpi-icon-gold mb-3">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        </span>
+                        <h3 class="h5 mb-1">Facility Origination</h3>
+                        <p class="text-muted small mb-0">Originate and review SME, Trade Finance, and Agribusiness credit facilities.</p>
+                    </div>
+                    <span class="small fw-semibold text-primary">Open Pipeline →</span>
+                </div>
+            </a>
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+            <a href="/accounting" class="card tcs-card-interactive h-100 text-decoration-none">
+                <div class="card-body d-flex flex-column justify-content-between gap-3">
+                    <div>
+                        <span class="tcs-kpi-icon tcs-kpi-icon-sapphire mb-3">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                        </span>
+                        <h3 class="h5 mb-1">Treasury &amp; Accounts</h3>
+                        <p class="text-muted small mb-0">Inspect Cashier vaults, Merchant facilities, and real-time sub-ledger balances.</p>
+                    </div>
+                    <span class="small fw-semibold text-primary">Open Treasury →</span>
+                </div>
+            </a>
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+            <a href="/profiles" class="card tcs-card-interactive h-100 text-decoration-none">
+                <div class="card-body d-flex flex-column justify-content-between gap-3">
+                    <div>
+                        <span class="tcs-kpi-icon tcs-kpi-icon-emerald mb-3">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                        </span>
+                        <h3 class="h5 mb-1">Profiles &amp; KYC</h3>
+                        <p class="text-muted small mb-0">Manage staff and counterparty profiles under maker-checker governance.</p>
+                    </div>
+                    <span class="small fw-semibold text-primary">Manage Profiles →</span>
+                </div>
+            </a>
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+            <a href="/docs" target="_blank" rel="noopener" class="card tcs-card-interactive h-100 text-decoration-none">
+                <div class="card-body d-flex flex-column justify-content-between gap-3">
+                    <div>
+                        <span class="tcs-kpi-icon mb-3">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                        </span>
+                        <h3 class="h5 mb-1">OpenAPI v1 Reference</h3>
+                        <p class="text-muted small mb-0">Authenticate via JWT and integrate programmatically with all ledger endpoints.</p>
+                    </div>
+                    <span class="small fw-semibold text-primary">Launch Swagger UI ↗</span>
+                </div>
+            </a>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

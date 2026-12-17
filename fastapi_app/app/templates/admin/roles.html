@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="tcs-page-header">
+    <div>
+        <span class="tcs-eyebrow tcs-eyebrow-sapphire">Access Control Matrix</span>
+        <h1 class="tcs-page-title">Roles &amp; Authority Hierarchy</h1>
+        <p class="tcs-page-subtitle">Define institutional security roles used across Maker, Checker, Approver, and Cashier policies.</p>
+    </div>
+    <div class="tcs-action-cluster">
+        <a href="/admin/management" class="btn btn-outline-secondary">Operations Hub</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <span class="tcs-eyebrow">Provisioning</span>
+                    <h2 class="h5 mb-0 mt-1">Create Security Role</h2>
+                </div>
+            </div>
+            <div class="card-body">
+                <form action="/admin/roles/create" method="post">
+                    <div class="mb-3">
+                        <label class="form-label" for="roleName">Role Identifier</label>
+                        <input id="roleName" name="role_name" class="form-control" placeholder="e.g. TreasuryAuditor" required />
+                        <div class="form-text small">Use PascalCase role identifiers without spaces.</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Provision Role</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="tcs-table-toolbar">
+                <div class="tcs-search-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="search" class="tcs-search-input" placeholder="Filter active roles..." data-tcs-table-search="rolesTable" />
+                </div>
+                <span class="tcs-pill tcs-pill-neutral font-mono" data-tcs-table-count="rolesTable">{{ roles|length }} roles</span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle" id="rolesTable">
+                    <thead>
+                        <tr>
+                            <th>Role Authority</th>
+                            <th>Tier</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for role in roles %}
+                        {% set is_core = role.name in core_roles %}
+                        <tr>
+                            <td class="fw-semibold">{{ role.name }}</td>
+                            <td>
+                                <span class="tcs-pill {{ 'tcs-pill-gold' if is_core else 'tcs-pill-sapphire' }}">
+                                    {{ "Core System Role" if is_core else "Custom Role" }}
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <form action="/admin/roles/{{ role.id }}/delete" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this role?');">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

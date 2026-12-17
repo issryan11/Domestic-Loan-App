@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="tcs-page-header">
+    <div>
+        <span class="tcs-eyebrow tcs-eyebrow-sapphire">Identity &amp; KYC Directory</span>
+        <h1 class="tcs-page-title">Client &amp; Staff Profiles</h1>
+        <p class="tcs-page-subtitle">Governed directory of bank operators, Cashiers, Merchants, and Debtors with maker-checker lifecycle controls.</p>
+    </div>
+    <div class="tcs-action-cluster">
+        {% if current_user.has_any_role(AppRoles.ADMIN) %}
+            <a class="btn btn-warning" href="/profiles/approvals/queue">
+                <span class="tcs-pill-dot"></span>
+                <span>Pending Approvals ({{ pending_approvals|length }})</span>
+            </a>
+        {% endif %}
+        <a class="btn btn-primary" href="/profiles/create">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Enroll Profile</span>
+        </a>
+    </div>
+</div>
+
+{% if pending_approvals %}
+<div class="card mb-4" style="border-color: rgba(45, 127, 249, 0.28) !important;">
+    <div class="card-header" style="background: var(--tcs-sapphire-50) !important;">
+        <div>
+            <span class="tcs-eyebrow" style="color: var(--tcs-sapphire-700);">Maker-Checker Queue</span>
+            <h2 class="h5 mb-0 mt-1">Pending Profile Requests</h2>
+        </div>
+        {% if current_user.has_any_role(AppRoles.ADMIN) %}
+            <a href="/profiles/approvals/queue" class="btn btn-sm btn-primary">Open Decision Queue →</a>
+        {% endif %}
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Operation</th>
+                    <th>Subject Profile</th>
+                    <th>Submitted By</th>
+                    <th>Status</th>
+                    <th>Submitted</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for approval in pending_approvals %}
+                <tr>
+                    <td><span class="tcs-pill tcs-pill-sapphire">{{ approval.request_type.value }}</span></td>
+                    <td class="fw-semibold">{{ approval.first_name }} {{ approval.last_name }} <span class="text-muted fw-normal">({{ approval.email }})</span></td>
+                    <td>{{ approval.requested_by_user.full_name if approval.requested_by_user else "System" }}</td>
+                    <td><span class="tcs-pill tcs-pill-amber"><span class="tcs-pill-dot"></span>{{ approval.status.value }}</span></td>
+                    <td class="font-mono small text-muted">{{ approval.created_at|dshort }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="tcs-table-toolbar">
+        <div class="tcs-search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" class="tcs-search-input" placeholder="Search name, email, role, or department..." data-tcs-table-search="profilesTable" />
+        </div>
+        <span class="tcs-pill tcs-pill-neutral font-mono" data-tcs-table-count="profilesTable">{{ users|length }} profiles</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle" id="profilesTable">
+            <thead>
+                <tr>
+                    <th>Profile</th>
+                    <th>Classification</th>
+                    <th>Primary Role</th>
+                    <th>Department</th>
+                    <th class="text-end">Sub-Ledger Balance</th>
+                    <th class="text-end">Governance Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                {% set has_bal = user.id in balances %}
+                {% set user_bal = balances.get(user.id, 0) %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="tcs-avatar tcs-avatar-sm tcs-avatar-light">{{ user.initials }}</span>
+                            <div>
+                                <a href="/profiles/{{ user.id }}" class="fw-semibold text-dark text-decoration-none">{{ user.full_name }}</a>
+                                <div class="small text-muted">{{ user.email }}{% if user.phone_number %} &middot; {{ user.phone_number }}{% endif %}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="tcs-pill tcs-pill-neutral">{{ user.user_type.value }}</span></td>
+                    <td>
+                        {% if not user.account_role_type %}
+                            <span class="text-muted small">Unassigned</span>
+                        {% else %}
+                            <span class="tcs-pill {{ 'tcs-pill-gold' if user.account_role_type == 'Admin' else 'tcs-pill-sapphire' }}">{{ user.account_role_type }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-muted">{{ user.department or "—" }}</td>
+                    <td class="text-end font-mono fw-semibold {{ 'text-danger' if (has_bal and user_bal < 0) else '' }}">
+                        {{ user_bal|gmd if has_bal else "—" }}
+                    </td>
+                    <td class="text-end">
+                        <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                            <a class="btn btn-sm btn-outline-primary" href="/profiles/{{ user.id }}">Dossier</a>
+                            <a class="btn btn-sm btn-outline-secondary" href="/profiles/{{ user.id }}/edit">Amend</a>
+                            {% if current_user.has_any_role(AppRoles.ADMIN) %}
+                                <form action="/profiles/{{ user.id }}/reset-password" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-warning" onclick="return confirm('Submit a password reset request for approval?');">Reset Key</button>
+                                </form>
+                            {% endif %}
+                            <form action="/profiles/{{ user.id }}/delete" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Submit this profile for archival approval?');">Archive</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

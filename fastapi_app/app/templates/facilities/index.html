@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="tcs-page-header">
+    <div>
+        <span class="tcs-eyebrow tcs-eyebrow-sapphire">Credit Committee Origination</span>
+        <h1 class="tcs-page-title">Credit Facility Pipeline</h1>
+        <p class="tcs-page-subtitle">End-to-end origination, underwriting review, and Credit Committee authorization for commercial and micro-enterprise facilities.</p>
+    </div>
+    <div class="tcs-action-cluster">
+        <button type="button" class="btn btn-primary" data-tcs-toggle-edit="newFacilityPanel">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Originate Application</span>
+        </button>
+        <a href="/reports" class="btn btn-outline-secondary">Export Pipeline</a>
+    </div>
+</div>
+
+<!-- Pipeline Summary -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="tcs-kpi-card">
+            <div class="tcs-kpi-top"><span class="tcs-kpi-label">Pipeline Volume Requested</span></div>
+            <div class="tcs-kpi-value font-mono">{{ total_requested|gmd }}</div>
+            <div class="tcs-kpi-foot"><span>{{ facilities|length }} total applications</span></div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="tcs-kpi-card">
+            <div class="tcs-kpi-top"><span class="tcs-kpi-label">Authorized Credit Lines</span></div>
+            <div class="tcs-kpi-value font-mono">{{ total_approved|gmd }}</div>
+            <div class="tcs-kpi-foot"><span class="tcs-pill tcs-pill-emerald">Committee Sanctioned</span></div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="tcs-kpi-card">
+            <div class="tcs-kpi-top"><span class="tcs-kpi-label">Awaiting Underwriting / Review</span></div>
+            <div class="tcs-kpi-value font-mono">{{ pending_count }}</div>
+            <div class="tcs-kpi-foot"><span class="tcs-pill tcs-pill-gold">Maker-Checker Queue</span></div>
+        </div>
+    </div>
+</div>
+
+<!-- Collapsible Origination Drawer -->
+<div id="newFacilityPanel" class="tcs-form-section d-none mb-4">
+    <div class="tcs-form-section-header">
+        <span class="tcs-step-badge">+</span>
+        <div>
+            <h2 class="h5 mb-0">New Credit Facility Application</h2>
+            <div class="small text-muted">Capture applicant dossier, credit structure, and guarantor backing.</div>
+        </div>
+    </div>
+    <form action="/facilities/create" method="post">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Applicant / Enterprise Name</label>
+                <input name="customer_name" class="form-control" placeholder="e.g. Banjul Agro-Exports Ltd" required />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Facility Product</label>
+                <input name="product_type" class="form-control" placeholder="e.g. SME Revolving Credit" required />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Credit Classification</label>
+                <select name="credit_type" class="form-select">
+                    {% for ct in credit_types %}
+                        <option value="{{ ct }}">{{ ct }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Business Sector</label>
+                <input name="business_sector" class="form-control" value="Commercial Trade" required />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Requested Principal ({{ settings.currency_code }})</label>
+                <input name="requested_amount" type="number" step="0.01" min="1" class="form-control font-mono" placeholder="50000.00" required />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Guarantor Full Name</label>
+                <input name="guarantor_name" class="form-control" placeholder="Guarantor name" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Guarantor Phone</label>
+                <input name="guarantor_phone" class="form-control font-mono" placeholder="+220 ..." />
+            </div>
+            <div class="col-md-8">
+                <label class="form-label">Business Address</label>
+                <input name="business_address" class="form-control" placeholder="Registered business location" />
+            </div>
+            <div class="col-12">
+                <label class="form-label">Credit Purpose &amp; Cashflow Rationale</label>
+                <textarea name="purpose" rows="2" class="form-control" placeholder="Describe working capital or asset deployment purpose..." required></textarea>
+            </div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-3">
+            <button type="button" class="btn btn-outline-secondary" data-tcs-toggle-edit="newFacilityPanel">Cancel</button>
+            <button type="submit" class="btn btn-primary">Submit Application</button>
+        </div>
+    </form>
+</div>
+
+<!-- Pipeline Table -->
+<div class="card">
+    <div class="tcs-table-toolbar">
+        <div class="tcs-search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" class="tcs-search-input" placeholder="Search reference, enterprise, sector, or status..." data-tcs-table-search="facilitiesTable" />
+        </div>
+        <span class="tcs-pill tcs-pill-neutral font-mono" data-tcs-table-count="facilitiesTable">{{ facilities|length }} applications</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle" id="facilitiesTable">
+            <thead>
+                <tr>
+                    <th>Reference</th>
+                    <th>Applicant Enterprise</th>
+                    <th>Product &amp; Sector</th>
+                    <th class="text-end">Requested</th>
+                    <th class="text-end">Approved</th>
+                    <th>Stage</th>
+                    {% if can_review %}<th class="text-end">Committee Decision</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for f in facilities %}
+                {% set st = f.status.value %}
+                {% set pill = 'tcs-pill-emerald' if st == 'Approved' else ('tcs-pill-crimson' if st == 'Rejected' else ('tcs-pill-amber' if st == 'PendingReview' else 'tcs-pill-sapphire')) %}
+                {% set row_id = 'fac-review-' ~ f.id %}
+                <tr>
+                    <td><span class="tcs-ref-chip">{{ f.reference_number }}</span></td>
+                    <td>
+                        <div class="fw-semibold">{{ f.customer_name }}</div>
+                        <div class="small text-muted">{{ f.purpose }}</div>
+                    </td>
+                    <td>
+                        <div class="fw-medium">{{ f.product_type }}</div>
+                        <div class="small text-muted">{{ f.credit_type.value }} &middot; {{ f.business_sector }}</div>
+                    </td>
+                    <td class="text-end font-mono fw-semibold">{{ f.requested_amount|gmd }}</td>
+                    <td class="text-end font-mono {{ 'text-success fw-bold' if f.approved_amount else 'text-muted' }}">
+                        {{ f.approved_amount|gmd if f.approved_amount else "—" }}
+                    </td>
+                    <td><span class="tcs-pill {{ pill }}"><span class="tcs-pill-dot"></span>{{ st }}</span></td>
+                    {% if can_review %}
+                    <td class="text-end">
+                        <button type="button" class="btn btn-sm btn-outline-primary" data-tcs-toggle-edit="{{ row_id }}">Review</button>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% if can_review %}
+                <tr id="{{ row_id }}" class="d-none" data-tcs-empty-row="true">
+                    <td colspan="7" style="background: var(--tcs-surface-subtle) !important;">
+                        <form action="/facilities/{{ f.id }}/decide" method="post" class="row g-2 align-items-end p-2">
+                            <div class="col-md-3">
+                                <label class="form-label small mb-1">Decision Stage</label>
+                                <select name="status" class="form-select form-select-sm">
+                                    <option value="PendingReview" {{ 'selected' if st == 'PendingReview' else '' }}>PendingReview (Checker)</option>
+                                    <option value="Approved" {{ 'selected' if st == 'Approved' else '' }}>Approved (Sanction)</option>
+                                    <option value="Rejected" {{ 'selected' if st == 'Rejected' else '' }}>Rejected</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small mb-1">Sanctioned Amount</label>
+                                <input name="approved_amount" type="number" step="0.01" value="{{ f.approved_amount or f.requested_amount }}" class="form-control form-control-sm font-mono" />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small mb-1">Committee Notes</label>
+                                <input name="review_notes" type="text" value="{{ f.review_notes or '' }}" class="form-control form-control-sm" placeholder="Underwriting conditions..." />
+                            </div>
+                            <div class="col-md-2 d-flex gap-2">
+                                <button type="submit" class="btn btn-sm btn-primary flex-grow-1">Apply</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-tcs-toggle-edit="{{ row_id }}">Close</button>
+                            </div>
+                        </form>
+                    </td>
+                </tr>
+                {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

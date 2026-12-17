@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="tcs-page-header">
+    <div>
+        <span class="tcs-eyebrow tcs-eyebrow-sapphire">Chart of Control Accounts</span>
+        <h1 class="tcs-page-title">General Ledger Accounts</h1>
+        <p class="tcs-page-subtitle">Maintain institutional General Ledger control accounts, chart codes, and posting eligibility.</p>
+    </div>
+    <div class="tcs-action-cluster">
+        <a href="/accounting/ledger" class="btn btn-outline-secondary">General Ledger Journal</a>
+    </div>
+</div>
+
+<div class="tcs-form-section mb-4">
+    <div class="tcs-form-section-header">
+        <span class="tcs-step-badge">+</span>
+        <div>
+            <h2 class="h5 mb-0">Provision Control Account</h2>
+            <div class="small text-muted">Register a new General Ledger control bucket in the chart of accounts.</div>
+        </div>
+    </div>
+
+    <form action="/admin/gl-accounts/save" method="post" class="row g-3 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label">Account Designation</label>
+            <input name="account_name" class="form-control" placeholder="e.g. Reserve Liquidity Control" required />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">GL Chart Code</label>
+            <input name="account_number" class="form-control font-mono" placeholder="GL-3200" required />
+        </div>
+        <div class="col-md-1">
+            <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" id="newGlActive" name="is_active" value="true" checked />
+                <label class="form-check-label small fw-semibold" for="newGlActive">Active</label>
+            </div>
+        </div>
+        <div class="col-md-2 text-md-end">
+            <button type="submit" class="btn btn-primary w-100">Create Account</button>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="tcs-table-toolbar">
+        <div class="tcs-search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" class="tcs-search-input" placeholder="Search GL code or designation..." data-tcs-table-search="glAccountsTable" />
+        </div>
+        <span class="tcs-pill tcs-pill-neutral font-mono" data-tcs-table-count="glAccountsTable">{{ accounts|length }} accounts</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle" id="glAccountsTable">
+            <thead>
+                <tr>
+                    <th>GL Code</th>
+                    <th>Account Designation</th>
+                    <th>Posting Status</th>
+                    <th class="text-end">Control Balance</th>
+                    <th class="text-end">Controls</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for account in accounts %}
+                {% set edit_id = 'gl-edit-' ~ account.id %}
+                <tr>
+                    <td><span class="tcs-ref-chip">{{ account.account_number }}</span></td>
+                    <td class="fw-semibold">{{ account.account_name }}</td>
+                    <td>
+                        <span class="tcs-pill {{ 'tcs-pill-emerald' if account.is_active else 'tcs-pill-neutral' }}">
+                            <span class="tcs-pill-dot"></span>
+                            {{ "Enabled" if account.is_active else "Disabled" }}
+                        </span>
+                    </td>
+                    <td class="text-end font-mono fw-bold">{{ account.current_balance|gmd }}</td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-2">
+                            <button type="button" class="btn btn-sm btn-outline-primary" data-tcs-toggle-edit="{{ edit_id }}">Amend</button>
+                            <form action="/admin/gl-accounts/{{ account.id }}/toggle" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm {{ 'btn-outline-warning' if account.is_active else 'btn-outline-success' }}">
+                                    {{ "Disable" if account.is_active else "Enable" }}
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                <tr id="{{ edit_id }}" class="d-none" data-tcs-empty-row="true">
+                    <td colspan="5" style="background: var(--tcs-surface-subtle) !important;">
+                        <form action="/admin/gl-accounts/save" method="post" class="row g-2 align-items-end p-2">
+                            <input type="hidden" name="id" value="{{ account.id }}" />
+                            <div class="col-md-5">
+                                <label class="form-label small mb-1">Account Designation</label>
+                                <input name="account_name" value="{{ account.account_name }}" class="form-control form-control-sm" required />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small mb-1">GL Chart Code</label>
+                                <input name="account_number" value="{{ account.account_number }}" class="form-control form-control-sm font-mono" required />
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-check form-switch mb-1">
+                                    <input class="form-check-input" type="checkbox" name="is_active" value="true" {{ 'checked' if account.is_active else '' }} />
+                                    <label class="form-check-label small">Enabled</label>
+                                </div>
+                            </div>
+                            <div class="col-md-2 d-flex gap-2">
+                                <button type="submit" class="btn btn-sm btn-primary flex-grow-1">Save</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-tcs-toggle-edit="{{ edit_id }}">Close</button>
+                            </div>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

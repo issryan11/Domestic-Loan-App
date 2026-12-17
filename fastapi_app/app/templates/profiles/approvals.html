@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="tcs-page-header">
+    <div>
+        <span class="tcs-eyebrow tcs-eyebrow-sapphire">Identity Governance</span>
+        <h1 class="tcs-page-title">Profile Approval Queue</h1>
+        <p class="tcs-page-subtitle">Review pending profile enrollments, role amendments, password resets, and archival requests.</p>
+    </div>
+    <div class="tcs-action-cluster">
+        <span class="tcs-pill tcs-pill-gold font-mono">{{ pending|length }} Pending</span>
+        <a href="/profiles" class="btn btn-outline-secondary">Profiles Directory</a>
+    </div>
+</div>
+
+<div class="card">
+    {% if not pending %}
+        <div class="tcs-empty-state">
+            <span class="tcs-empty-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>
+            </span>
+            <h3 class="h5 mb-1">No pending profile requests</h3>
+            <p class="text-muted small mb-0">All maker-submitted identity and credential changes have been processed.</p>
+        </div>
+    {% else %}
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Request Type</th>
+                        <th>Subject Profile</th>
+                        <th>Submitted By</th>
+                        <th>Requested Roles</th>
+                        <th>Maker Notes</th>
+                        <th>Decision</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in pending %}
+                    {% set rt = item.request_type.value %}
+                    {% set pill = 'tcs-pill-emerald' if rt == 'Create' else ('tcs-pill-sapphire' if rt == 'Edit' else ('tcs-pill-amber' if rt == 'PasswordReset' else 'tcs-pill-crimson')) %}
+                    {% set rej_id = 'prof-rej-' ~ item.id %}
+                    <tr>
+                        <td><span class="tcs-pill {{ pill }}">{{ rt }}</span></td>
+                        <td>
+                            <div class="fw-semibold">{{ item.first_name }} {{ item.last_name }}</div>
+                            <div class="small text-muted">{{ item.email }}</div>
+                        </td>
+                        <td>{{ item.requested_by_user.full_name if item.requested_by_user else "System" }}</td>
+                        <td>
+                            {% if item.requested_roles %}
+                                <span class="tcs-ref-chip">{{ item.requested_roles }}</span>
+                            {% else %}
+                                <span class="text-muted small">—</span>
+                            {% endif %}
+                        </td>
+                        <td class="small text-muted" style="max-width: 240px;">{{ item.notes or "—" }}</td>
+                        <td style="min-width: 220px;">
+                            <div class="d-flex gap-2">
+                                <form action="/profiles/approvals/{{ item.id }}/decide" method="post" class="m-0">
+                                    <input type="hidden" name="approved" value="true" />
+                                    <button type="submit" class="btn btn-sm btn-success">Authorize</button>
+                                </form>
+                                <button type="button" class="btn btn-sm btn-outline-danger" data-tcs-toggle-edit="{{ rej_id }}">Reject</button>
+                            </div>
+                            <form id="{{ rej_id }}" action="/profiles/approvals/{{ item.id }}/decide" method="post" class="d-none mt-2 p-2 rounded border bg-light">
+                                <input type="hidden" name="approved" value="false" />
+                                <label class="form-label small text-danger mb-1">Rejection comment required</label>
+                                <textarea name="notes" class="form-control form-control-sm mb-2" rows="2" placeholder="Explain why this request is rejected." required></textarea>
+                                <button type="submit" class="btn btn-sm btn-danger w-100">Confirm Reject</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

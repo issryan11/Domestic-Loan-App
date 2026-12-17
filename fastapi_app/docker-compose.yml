@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: tcs-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tcs_admin
+      POSTGRES_PASSWORD: tcs_sovereign_pg
+      POSTGRES_DB: tcs_microfinance
+    ports:
+      - "5433:5432"
+    volumes:
+      - tcs_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tcs_admin -d tcs_microfinance"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  tcs_pg_data:

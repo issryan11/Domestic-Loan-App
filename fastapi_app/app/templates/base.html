@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ title or "Portal" }} — TCS Sovereign Microfinance &amp; Treasury Core</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="/static/vendor/bootstrap.min.css" onerror="this.remove()" />
+    <link rel="stylesheet" href="/static/vendor/tom-select.bootstrap5.min.css" />
+    <link rel="stylesheet" href="/static/css/sovereign.css" />
+</head>
+<body>
+{% if use_auth_shell %}
+    {% block auth_content %}{% endblock %}
+{% else %}
+    <div id="tcsSidebarBackdrop" class="tcs-sidebar-backdrop"></div>
+    <div class="tcs-app-wrapper">
+        <!-- Left Obsidian Sovereign Command Rail -->
+        <aside class="tcs-sidebar" aria-label="Primary Navigation">
+            <a class="tcs-sidebar-brand" href="/">
+                <span class="tcs-brand-mark" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2L3 7l9 5 9-5-9-5z" />
+                        <path d="M3 17l9 5 9-5" />
+                        <path d="M3 12l9 5 9-5" />
+                    </svg>
+                </span>
+                <span class="tcs-brand-copy">
+                    <span class="tcs-brand-title">
+                        TCS <span class="tcs-brand-edition">Sovereign</span>
+                    </span>
+                    <span class="tcs-brand-subtitle">Microfinance &amp; Treasury Core</span>
+                </span>
+            </a>
+
+            <nav class="tcs-sidebar-nav">
+                <div class="tcs-nav-section-label">Overview</div>
+                <ul class="tcs-nav-list">
+                    <li>
+                        <a class="tcs-nav-link {{ 'active' if current_path == '/' else '' }}" href="/">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+                            <span>Executive Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="tcs-nav-link {{ 'active' if current_path.startswith('/facilities') else '' }}" href="/facilities">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+                            <span>Facility Pipeline</span>
+                            {% if nav_counts.facility_pending > 0 %}
+                                <span class="tcs-nav-badge">{{ nav_counts.facility_pending }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="tcs-nav-section-label">Treasury &amp; Ledger</div>
+                <ul class="tcs-nav-list">
+                    <li>
+                        <a class="tcs-nav-link {{ 'active' if current_path == '/accounting' else '' }}" href="/accounting">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                            <span>Accounts Overview</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="tcs-nav-link {{ 'active' if current_path == '/accounting/funding' else '' }}" href="/accounting/funding">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+                            <span>Fund Merchant</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="tcs-nav-link {{ 'active' if current_path == '/accounting/repayment' else '' }}" href="/accounting/repayment">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            <span>Record Repayment</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="tcs-nav-link {{ 'active' if current_path.startswith('/accounting/schedules') else '' }}" href="/accounting/schedules">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                            <span>Payment Schedules</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="tcs-nav-link {{ 'active' if current_path.startswith('/accounting/ledger') or current_path.startswith('/accounting/voucher') else '' }}" href="/accounting/ledger">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                            <span>General Ledger</span>
+                        </a>
+                    </li>
+                    {% if current_user and current_user.has_any_role(AppRoles.ADMIN, AppRoles.APPROVER, AppRoles.CHECKER, AppRoles.BRANCH_MANAGER) %}
+                    <li>
+                        <a class="tcs-nav-link {{ 'active' if current_path.startswith('/accounting/approvals') else '' }}" href="/accounting/approvals">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+                            <span>Transaction Approvals</span>
+                            {% if nav_counts.tx_pending > 0 %}
+                                <span class="tcs-nav-badge">{{ nav_counts.tx_pending }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+
+                <div class="tcs-nav-section-label">Clients &amp; Reporting</div>
+                <ul class="tcs-nav-list">
+                    <li>
+                        <a class="tcs-nav-link {{ 'active' if current_path.startswith('/profiles') and not current_path.startswith('/profiles/approvals') else '' }}" href="/profiles">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                            <span>Client &amp; Staff Profiles</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="tcs-nav-link {{ 'active' if current_path.startswith('/reports') else '' }}" href="/reports">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                            <span>Reports &amp; Exports</span>
+                        </a>
+                    </li>
+                </ul>
+
+                {% if current_user and current_user.has_any_role(AppRoles.ADMIN) %}
+                <div class="tcs-nav-section-label">Governance &amp; Admin</div>
+                <ul class="tcs-nav-list">
+                    <li>
+                        <a class="tcs-nav-link {{ 'active' if current_path == '/admin/management' else '' }}" href="/admin/management">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                            <span>Operations Hub</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="tcs-nav-link {{ 'active' if current_path.startswith('/profiles/approvals') else '' }}" href="/profiles/approvals/queue">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>
+                            <span>Profile Approvals</span>
+                            {% if nav_counts.profile_pending > 0 %}
+                                <span class="tcs-nav-badge">{{ nav_counts.profile_pending }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+                    <li>
+                        <a class="tcs-nav-link {{ 'active' if current_path.startswith('/admin/gl-accounts') else '' }}" href="/admin/gl-accounts">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg>
+                            <span>GL Control Accounts</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="tcs-nav-link {{ 'active' if current_path.startswith('/admin/roles') else '' }}" href="/admin/roles">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                            <span>Roles &amp; Hierarchy</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="tcs-nav-link {{ 'active' if current_path.startswith('/admin/parameterization') else '' }}" href="/admin/parameterization">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                            <span>KYC Parameterization</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="tcs-nav-link {{ 'active' if current_path.startswith('/audit-trail') else '' }}" href="/audit-trail">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                            <span>Audit Trail</span>
+                        </a>
+                    </li>
+                </ul>
+                {% endif %}
+
+                <div class="tcs-nav-section-label">Developer &amp; OpenAPI</div>
+                <ul class="tcs-nav-list">
+                    <li>
+                        <a class="tcs-nav-link" href="/docs" target="_blank" rel="noopener">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                            <span>Interactive API Docs</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="tcs-sidebar-footer">
+                {% if current_user %}
+                <div class="tcs-user-card">
+                    <a href="/profiles/{{ current_user.id }}" class="tcs-avatar tcs-avatar-gold text-decoration-none" title="Inspect Dossier">
+                        {{ current_user.initials }}
+                    </a>
+                    <div class="tcs-user-meta">
+                        <a href="/profiles/{{ current_user.id }}" class="tcs-user-name text-decoration-none">
+                            {{ current_user.full_name }}
+                        </a>
+                        <span class="tcs-user-role">{{ current_user.role_names[0] if current_user.role_names else (current_user.account_role_type or "Operator") }}</span>
+                    </div>
+                    <form action="/auth/logout" method="post" class="m-0">
+                        <button type="submit" class="tcs-icon-btn-dark" title="Sign out">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                        </button>
+                    </form>
+                </div>
+                {% else %}
+                <div class="d-grid gap-2">
+                    <a class="btn btn-sm btn-sapphire w-100" href="/auth/login">
+                        <span>Operator Sign In</span>
+                    </a>
+                    <a class="btn btn-sm btn-glass-dark w-100" href="/auth/register">
+                        <span>Request Enrollment</span>
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </aside>
+
+        <!-- Main Stage -->
+        <div class="tcs-main-stage">
+            <header class="tcs-topbar">
+                <div class="tcs-topbar-left">
+                    <button type="button" id="tcsSidebarToggle" class="tcs-mobile-toggle" aria-label="Toggle Navigation">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    </button>
+
+                    {% if current_path != '/' %}
+                    <a href="javascript:history.back()" class="tcs-back-pill" title="Return to previous view">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                        <span>Back</span>
+                    </a>
+                    {% endif %}
+
+                    <div class="tcs-breadcrumb">
+                        <span>{{ section_name or "Operations" }}</span>
+                        <span aria-hidden="true">/</span>
+                        <span class="tcs-breadcrumb-current">{{ title or "Portal" }}</span>
+                    </div>
+                </div>
+
+                <div class="tcs-topbar-right">
+                    <a href="/docs" target="_blank" rel="noopener" class="tcs-api-pill d-none d-md-inline-flex" title="OpenAPI v1 Interactive Reference">
+                        <span>API v1</span>
+                        <span>↗</span>
+                    </a>
+                    <div class="tcs-ledger-status" title="PostgreSQL 16 Double-Entry Ledger Online">
+                        <span class="tcs-status-dot"></span>
+                        <span class="tcs-mono">PG16 LEDGER &middot; {{ settings.currency_code }}</span>
+                    </div>
+                    {% if current_user %}
+                        <a href="/accounting/funding" class="btn btn-sm btn-primary">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            <span>New Facility</span>
+                        </a>
+                    {% else %}
+                        <a href="/auth/login" class="btn btn-sm btn-primary">Sign In</a>
+                    {% endif %}
+                </div>
+            </header>
+
+            <main role="main" class="tcs-content-container">
+                {% for item in flashes %}
+                    <div class="alert alert-{{ item.category }} mb-4">{{ item.message }}</div>
+                {% endfor %}
+                {% block content %}{% endblock %}
+            </main>
+
+            <footer class="tcs-footer">
+                <div>
+                    <strong class="text-dark">TCS Sovereign Microfinance &amp; Treasury Core</strong> &middot; Institutional Credit &amp; Ledger Governance
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="tcs-mono">v{{ settings.app_version }} &middot; Maker-Checker Enforced</span>
+                    <a href="/docs" target="_blank" rel="noopener">OpenAPI</a>
+                    <a href="/privacy">Privacy &amp; Compliance</a>
+                </div>
+            </footer>
+        </div>
+    </div>
+{% endif %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/vendor/tom-select.complete.min.js"></script>
+    <script src="/static/js/sovereign.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
