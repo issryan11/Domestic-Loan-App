@@ -1663,55 +1663,80 @@ a.tcs-ref-chip:hover {
   border: none !important;
   padding: 0 !important;
   background: transparent !important;
+  background-image: none !important;
   box-shadow: none !important;
   height: auto !important;
+  display: block !important;
 }
 
-.ts-wrapper .ts-control {
-  border: 1px solid var(--tcs-border-strong) !important;
+.ts-wrapper .ts-control,
+.ts-wrapper.form-select .ts-control,
+.ts-wrapper.form-control .ts-control,
+.ts-wrapper.form-select:not(.disabled) .ts-control,
+.ts-wrapper.form-select.single.input-active .ts-control,
+.ts-wrapper.form-select:not(.disabled).single.input-active .ts-control {
+  border: 1px solid rgba(15, 45, 82, 0.16) !important;
   border-radius: var(--tcs-radius-sm) !important;
-  background-color: var(--tcs-surface) !important;
+  background: var(--tcs-surface) !important;
   color: var(--tcs-ink-900) !important;
   font-family: var(--tcs-font-sans);
   font-size: 0.89rem;
   font-weight: 500;
-  min-height: 41px;
-  padding: 0.52rem 2.35rem 0.52rem 0.85rem !important;
-  box-shadow: 0 1px 2px rgba(7, 19, 36, 0.02) !important;
+  min-height: 43px;
+  padding: 0.52rem 2.45rem 0.52rem 0.9rem !important;
+  box-shadow:
+    0 1px 2px rgba(10, 35, 66, 0.06),
+    0 4px 12px -2px rgba(15, 45, 82, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-  position: relative;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+  position: relative !important;
+  width: 100%;
 }
 
-.ts-wrapper .ts-control:hover {
-  border-color: rgba(15, 45, 82, 0.30) !important;
+.ts-wrapper .ts-control:hover,
+.ts-wrapper.form-select:not(.disabled) .ts-control:hover {
+  border-color: rgba(45, 127, 249, 0.45) !important;
+  box-shadow:
+    0 2px 5px rgba(10, 35, 66, 0.08),
+    0 8px 20px -4px rgba(15, 45, 82, 0.12) !important;
 }
 
 .ts-wrapper.focus .ts-control,
-.ts-wrapper.dropdown-active .ts-control {
+.ts-wrapper.dropdown-active .ts-control,
+.ts-wrapper.form-select.focus .ts-control,
+.ts-wrapper.form-select.dropdown-active .ts-control,
+.ts-wrapper.form-select.single.input-active .ts-control {
   border-color: var(--tcs-sapphire-500) !important;
-  box-shadow: var(--tcs-shadow-focus) !important;
+  box-shadow:
+    0 0 0 3.5px rgba(45, 127, 249, 0.18),
+    0 6px 18px -3px rgba(15, 45, 82, 0.12) !important;
 }
 
 /* Compact Table / Inline Drawer Variant */
-.ts-wrapper.form-select-sm .ts-control {
-  min-height: 33px;
-  padding: 0.3rem 2.05rem 0.3rem 0.7rem !important;
+.ts-wrapper.form-select-sm .ts-control,
+.ts-wrapper.form-select.form-select-sm .ts-control {
+  min-height: 34px;
+  padding: 0.3rem 2.1rem 0.3rem 0.72rem !important;
   font-size: 0.81rem;
   border-radius: 8px !important;
 }
 
-/* Custom Architectural Chevron */
+/* Custom Architectural Chevron — Pinned Absolutely to Right Edge */
 .ts-wrapper.single .ts-control::after {
   content: "" !important;
+  position: absolute !important;
+  display: block !important;
   border: none !important;
   width: 16px !important;
   height: 16px !important;
-  right: 0.75rem !important;
+  right: 0.82rem !important;
+  left: auto !important;
   top: 50% !important;
-  margin-top: -8px !important;
+  margin: -8px 0 0 0 !important;
   background-color: transparent !important;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23465870' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
   background-repeat: no-repeat !important;
@@ -1725,30 +1750,45 @@ a.tcs-ref-chip:hover {
   transform: rotate(180deg);
 }
 
+.ts-wrapper .ts-control > .item {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--tcs-ink-900);
+}
+
 .ts-wrapper .ts-control > input {
   color: var(--tcs-ink-900) !important;
   font-family: var(--tcs-font-sans) !important;
   font-size: 0.88rem !important;
+  min-width: 2rem !important;
 }
 
-.ts-wrapper .ts-control > .item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-  width: 100%;
-  color: var(--tcs-ink-900);
+.ts-wrapper.single.has-items:not(.input-active) .ts-control > input {
+  width: 0 !important;
+  min-width: 0 !important;
+  flex: 0 0 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  opacity: 0;
 }
 
 /* Floating Menu (Portal-mounted on body so cards/tables never clip it) */
-.ts-dropdown {
+.ts-dropdown,
+.ts-dropdown.form-select,
+.ts-dropdown.form-control {
   z-index: 2060 !important;
   background-color: var(--tcs-surface) !important;
-  border: 1px solid var(--tcs-border-strong) !important;
+  border: 1px solid rgba(15, 45, 82, 0.15) !important;
   border-radius: 12px !important;
-  box-shadow: var(--tcs-shadow-md) !important;
-  margin-top: 5px !important;
-  padding: 0.35rem !important;
+  box-shadow:
+    0 4px 12px rgba(10, 35, 66, 0.08),
+    0 20px 44px -8px rgba(10, 35, 66, 0.18) !important;
+  margin-top: 6px !important;
+  padding: 0.38rem !important;
   font-family: var(--tcs-font-sans);
   overflow: hidden;
 }
